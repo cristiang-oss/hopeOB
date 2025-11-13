@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hope the Mission - New Hire Onboarding</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --shadow-color-rgb: 82, 82, 91; /* A neutral, slightly warm gray for shadows */
+        }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; display: flex; flex-direction: column; min-height: 100vh; color: #334155; }
+        #app-container { flex-grow: 1; }
+        .font-poppins { font-family: 'Poppins', sans-serif; }
+        .view { transition: opacity 0.3s ease-in-out; }
+        .hidden { display: none; }
+        .form-section { border-top: 1px solid #e5e7eb; padding-top: 1.5rem; margin-top: 1.5rem; }
+        .editable-field { background-color: #f7f0a1; border-color: #d9f99d; }
+        .editable-field:focus { --tw-ring-color: #a3e635; border-color: #a3e635; }
+        .prefilled-field { background-color: #f1f5f9; color: #475569; cursor: not-allowed; }
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.6); display: flex; justify-content: center; align-items: center; z-index: 50; }
+        .modal-content { background-color: white; padding: 2rem; border-radius: 0.75rem; width: 90%; max-width: 1024px; max-height: 95vh; overflow-y: auto; display: flex; flex-direction: column; }
+        .modal-iframe { flex-grow: 1; border: 1px solid #e5e7eb; min-height: 70vh; }
+        .link-button { display: inline-block; text-align: center; font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 0.5rem; transition: background-color 0.2s; color: white; }
+        .secondary-button { display: inline-block; text-align: center; font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 0.5rem; transition: background-color 0.2s; background-color: #e2e8f0; color: #475569; }
+        .secondary-button:hover { background-color: #cbd5e1; }
+        .primary-color { color: #4d7c0f; } /* Olive Green */
+        .bg-primary { background-color: #4d7c0f; }
+        .bg-primary:hover { background-color: #365314; }
+        .border-primary { border-color: #4d7c0f; }
+        #preview-content .preview-section { margin-bottom: 1.5rem; }
+        #preview-content h3 { font-family: 'Poppins', sans-serif; font-weight: 600; color: #1e293b; font-size: 1.125rem; margin-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;}
+        #preview-content div > strong { display: block; font-weight: 500; color: #475569;}
+        #preview-content div > span, #preview-content div > img { color: #1e293b; }
+
+        /* Timeline Styles */
+        .timeline-item {
+            display: flex;
+            position: relative;
+            padding-bottom: 3rem;
+        }
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 28px;
+            top: 56px;
+            bottom: -1rem;
+            width: 2px;
+            background-color: #e2e8f0;
+        }
+         .timeline-item:last-child::before {
+            display: none;
+        }
+        .timeline-marker {
+            min-width: 56px;
+            width: 56px;
+            height: 56px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        .timeline-content {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-left: 1.5rem;
+            flex-grow: 1;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(var(--shadow-color-rgb), 0.07), 0 2px 4px -2px rgba(var(--shadow-color-rgb), 0.07);
+        }
+        /* Make clickable items look interactive */
+        .timeline-content[data-view-target] {
+             cursor: pointer;
+        }
+        .timeline-content[data-view-target]:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(var(--shadow-color-rgb), 0.1), 0 4px 6px -4px rgba(var(--shadow-color-rgb), 0.1);
+            border-color: #84cc16; /* lime-500 */
+        }
+        /* Style non-clickable links differently */
+        a.timeline-content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(var(--shadow-color-rgb), 0.1), 0 4px 6px -4px rgba(var(--shadow-color-rgb), 0.1);
+            border-color: #84cc16; /* lime-500 */
+        }
+
+
+        /* <!-- NEW SIGNATURE MODAL STYLES --> */
+        #signature-modal-content {
+             max-width: 500px; /* More constrained width for signing */
+             width: 90%;
+        }
+        #signature-canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            border: 2px solid #e2e8f0; /* border-gray-200 */
+            border-radius: 0.5rem; /* rounded-lg */
+            background-color: #f8fafc; /* bg-slate-50 */
+            margin-bottom: 1rem;
+        }
+        #signature-canvas-wrapper.sig-error {
+            border-color: #ef4444; /* red-500 */
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+        #signature-canvas-wrapper canvas {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 0.5rem; /* rounded-lg */
+            cursor: crosshair;
+        }
+        .signature-trigger-button {
+            width: 100%;
+            text-align: center;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            transition: background-color 0.2s;
+            background-color: #f7fee7; /* editable-field bg */
+            border: 1px solid #d9f99d; /* editable-field border */
+            color: #4d7c0f; /* primary-color */
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        .signature-trigger-button:hover {
+             background-color: #d9f99d;
+        }
+        .signature-trigger-button.sig-error { /* New style for signature error */
+            border: 2px solid #ef4444; /* red-500 */
+        }
+        .signature-preview-box {
+            width: 100%;
+            height: 80px;
+            background-color: #f1f5f9; /* prefilled-field bg */
+            border-radius: 0.375rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e2e8f0;
+        }
+        .signature-preview-box img {
+            height: 100%;
+            width: auto;
+            max-width: 100%;
+            object-fit: contain;
+        }
+          /* <!-- END NEW STYLES --> */
+
+
+        @media print {
+            /* Hide everything on the page */
+            body * {
+                visibility: hidden;
+            }
+
+            /* Make the body and html take up no space */
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100%;
+                height: auto;
+                background: none !important;
+            }
+
+            /*
+             * Make the modal's *content* and all its parents visible.
+             */
+            #preview-modal, 
+            #preview-modal *,
+            .modal-content,
+            .modal-content * {
+                visibility: visible;
+            }
+
+            /*
+             * Dismantle the modal structure.
+             * Force the modal wrapper (overlay) to be a simple block.
+             */
+            #preview-modal {
+                position: static !important;
+                display: block !important; /* Was flex */
+                width: 100% !important;
+                height: auto !important;
+                max-height: none !important;
+                overflow: visible !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: none !important;
+            }
+            
+            /* * Force the content box to be a simple block too
+             * THIS IS THE KEY CHANGE:
+             */
+            .modal-content {
+                position: static !important;
+                display: block !important;
+                width: auto !important; /* Let content define width */
+                max-width: none !important;
+                height: auto !important;
+                max-height: none !important;
+                overflow: visible !important;
+                
+                margin: 1cm !important;  /* Use margin for print spacing */
+                padding: 0 !important; /* Remove the padding */
+                
+                border: none !important;
+                box-shadow: none !important;
+                background: none !important;
+            }
+
+            /* Hide the print/close buttons */
+            #preview-modal .flex.justify-between {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-700">
+
+    <div id="app-container" class="max-w-4xl mx-auto p-4 md:p-8 w-full">
+
+        <header class="text-center mb-16">
+            <h1 class="text-5xl font-bold font-poppins primary-color">New Hire Onboarding</h1>
+            <!-- REVISION: Made the welcome message more generic for sign-in page -->
+            <p class="text-lg text-slate-500 mt-3">Welcome to Hope the Mission!</p>
+        </header>
+
+        <!-- =================================== -->
+        <!-- == START: NEW SIGN-IN VIEW == -->
+        <!-- =================================== -->
+        <!-- This is now the default view (it has no 'hidden' class) -->
+        <main id="signin-view" class="view">
+            <div class="max-w-md w-full bg-white p-8 md:p-10 rounded-xl shadow-lg mx-auto">
+                <header class="text-center mb-8">
+                    <h1 class="text-3xl font-bold font-poppins primary-color">Sign In</h1>
+                    <p class="text-lg text-slate-500 mt-2">Please sign in to get started.</p>
+                </header>
+    
+                <form id="signin-form" class="space-y-6">
+                    <div>
+                        <label for="employee-name" class="block text-sm font-medium text-slate-700">Full Name</label>
+                        <input type="text" id="employee-name" name="employeeName" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field">
+                    </div>
+    
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700">Signature</label>
+                        <button type="button" class="signature-trigger-button mt-1" data-target-input="signin-signature" data-target-preview="signin-signature-preview">
+                            Click to Sign
+                        </button>
+                        <div id="signin-signature-preview" class="signature-preview-box"></div>
+                        <input type="hidden" id="signin-signature" name="signInSignature" required>
+                    </div>
+    
+                    <div class="pt-2">
+                        <button id="signin-submit-button" type="submit" class="link-button bg-primary w-full">Sign In & Proceed to Onboarding</button>
+                        <button type="button" id="admin-bypass-button" class="secondary-button w-full mt-4">
+                            Admin Bypass (Skip to Timeline)
+                        </button>
+                        <!-- Error/Loading messages for the sign-in form -->
+                        <div id="signin-loading-message" class="hidden text-center text-slate-500 mt-4">Submitting...</div>
+                        <div id="signin-error-message" class="hidden text-center text-red-600 font-medium mt-4"></div>
+                        
+                    </div>
+                </form>
+            </div>
+        </main>
+        <!-- =================================== -->
+        <!-- == END: NEW SIGN-IN VIEW == -->
+        <!-- =================================== -->
+
+
+        <!-- REVISION: Added 'hidden' class to the dashboard view -->
+        <main id="dashboard-view" class="view hidden">
+            <div class="max-w-3xl mx-auto">
+                <!-- Timeline Item 1 -->
+                <div class="timeline-item">
+                    <div class="timeline-marker bg-lime-100 text-lime-700 font-bold text-xl">1</div>
+                    <!-- MODIFIED: Removed onclick, added data-view-target -->
+                    <div data-view-target="notice-form-view" class="timeline-content">
+                        <h3 class="font-bold text-xl text-slate-800">Notice to Employee</h3>
+                        <p class="text-slate-600 mt-2 text-left">Complete this required wage and employment notice (Labor Code 2810.5).</p>
+                    </div>
+                </div>
+                <!-- Timeline Item 2 -->
+                <div class="timeline-item">
+                    <div class="timeline-marker bg-lime-100 text-lime-700 font-bold text-xl">2</div>
+                    <!-- MODIFIED: Removed onclick, added data-view-target -->
+                    <div data-view-target="job-description-view" class="timeline-content">
+                        <h3 class="font-bold text-xl text-slate-800">Job Description</h3>
+                        <p class="text-slate-600 mt-2 text-left">Find your official job description and acknowledge your role and responsibilities.</p>
+                    </div>
+                </div>
+                <!-- Timeline Item 3 -->
+                <div class="timeline-item">
+                    <div class="timeline-marker bg-lime-100 text-lime-700 font-bold text-xl">3</div>
+                    <!-- MODIFIED: Removed onclick, added data-view-target -->
+                    <div data-view-target="payroll-view" class="timeline-content">
+                        <h3 class="font-bold text-xl text-slate-800">Payroll Information</h3>
+                        <p class="text-slate-600 mt-2 text-left">Access payroll presentations and calendars.</p>
+                    </div>
+                </div>
+                 <!-- Timeline Item 4 -->
+                <div class="timeline-item">
+                    <div class="timeline-marker bg-lime-100 text-lime-700 font-bold text-xl">4</div>
+                    <!-- MODIFIED: Removed onclick, added data-view-target -->
+                    <div data-view-target="benefits-view" class="timeline-content">
+                        <h3 class="font-bold text-xl text-slate-800">Benefits Information</h3>
+                        <p class="text-slate-600 mt-2 text-left">View the benefits pamphlet and complete enrollment forms.</p>
+                    </div>
+                </div>
+                 <!-- Timeline Item 5 -->
+                <div class="timeline-item">
+                    <div class="timeline-marker bg-lime-100 text-lime-700 font-bold text-xl">5</div>
+                    <!-- MODIFIED: Removed onclick, added data-view-target -->
+                    <div data-view-target="hr-policies-view" class="timeline-content">
+                        <h3 class="font-bold text-xl text-slate-800">HR Policies</h3>
+                        <p class="text-slate-600 mt-2 text-left">Review key company policies and procedures.</p>
+                    </div>
+                </div>
+                 <!-- Timeline Item 6 (External Link - No change needed) -->
+                <div class="timeline-item">
+                    <div class="timeline-marker bg-lime-100 text-lime-700 font-bold text-xl">6</div>
+                    <a href="https://www.adp.com/logins/adp-workforce-now.aspx" target="_blank" class="timeline-content">
+                        <h3 class="font-bold text-xl text-slate-800">ADP Registration</h3>
+                        <p class="text-slate-600 mt-2 text-left">Create your account to manage payroll and personal info.</p>
+                    </a>
+                </div>
+                 <!-- Timeline Item 7 (External Link - No change needed) -->
+                <div class="timeline-item">
+                    <div class="timeline-marker bg-lime-100 text-lime-700 font-bold text-xl">7</div>
+                    <a href="https://calcivilrights.ca.gov/shpt/" target="_blank" class="timeline-content">
+                        <h3 class="font-bold text-xl text-slate-800">SHPT Training</h3>
+                        <p class="text-slate-600 mt-2 text-left">Complete the required Sexual Harassment Prevention Training.</p>
+                    </a>
+                </div>
+                 <!-- Timeline Item 8 (External Link - No change needed) -->
+                <div class="timeline-item">
+                    <div class="timeline-marker bg-lime-100 text-lime-700 font-bold text-xl">8</div>
+                    <a href="https://nationalcprfoundation.com/" target="_blank" class="timeline-content">
+                        <h3 class="font-bold text-xl text-slate-800">CPR & First Aid Training</h3>
+                        <p class="text-slate-600 mt-2 text-left">Access the course for CPR certification.</p>
+                    </a>
+                </div>
+                 <!-- Timeline Item 9 -->
+                <div class="timeline-item">
+                    <div class="timeline-marker bg-lime-100 text-lime-700 font-bold text-xl">9</div>
+                     <!-- MODIFIED: Removed onclick, added data-view-target -->
+                    <div data-view-target="learning-dev-view" class="timeline-content">
+                        <h3 class="font-bold text-xl text-slate-800">Learning & Development</h3>
+                        <p class="text-slate-600 mt-2 text-left">Follow along with the onboarding presentations.</p>
+                    </div>
+                </div>
+                 <!-- Timeline Item 10 (External Link - No change needed) -->
+                <div class="timeline-item">
+                    <div class="timeline-marker bg-lime-100 text-lime-700 font-bold text-xl">10</div>
+                    <a href="https://driveuploader.com/upload/rChBU5eFoe/" target="_blank" class="timeline-content">
+                        <h3 class="font-bold text-xl text-slate-800">Upload Documents</h3>
+                        <p class="text-slate-600 mt-2 text-left">Submit your completed training certificates (CPR, SHPT).</p>
+                    </a>
+                </div>
+            </div>
+        </main>
+        
+        <section id="notice-form-view" class="view hidden">
+            <div class="bg-white p-6 sm:p-10 rounded-xl shadow-lg">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h2 class="text-3xl font-semibold font-poppins text-slate-800">Notice to Employee</h2>
+                        <p class="text-sm text-slate-500">Labor Code section 2810.5</p>
+                    </div>
+                    <!-- MODIFIED: Added data-view-target for Back button -->
+                    <button data-view-target="dashboard-view" class="font-semibold primary-color back-button">&larr; Back to Dashboard</button>
+                </div>
+                <form id="notice-form" class="space-y-8">
+                    <!-- ... rest of notice form ... -->
+                    <div class="form-section">
+                        <h3 class="text-lg font-medium text-slate-800">EMPLOYEE</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                            <div><label for="notice-employee-name" class="block text-sm font-medium text-slate-700">Employee Name</label><input type="text" id="notice-employee-name" name="employeeName" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"></div>
+                            <div><label for="start-date" class="block text-sm font-medium text-slate-700">Start Date</label><input type="date" id="start-date" name="startDate" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"></div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <h3 class="text-lg font-medium text-slate-800">EMPLOYER</h3>
+                        <div class="space-y-4 mt-4">
+                            <div><label class="block text-sm font-medium text-slate-700">Legal Name of Hiring Employer</label><input type="text" value="Hope the Mission" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                            <div><label class="block text-sm font-medium text-slate-700">Is hiring employer a staffing agency/business (e.g., Temporary Services Agency; Employee Leasing Company; or
+Professional Employer Organization [PEO])?</label><input type="text" value="No" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                            <div><label class="block text-sm font-medium text-slate-700">Other Names Hiring Employer is "doing business as" (if applicable)</label><input type="text" value="HOTV, HOTVRM, HTM" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                            <div><label class="block text-sm font-medium text-slate-700">Physical Address of Hiring Employer’s Main Office</label><input type="text" value="16641 Roscoe Place, North Hills, CA 91343" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                            <div><label class="block text-sm font-medium text-slate-700">Hiring Employer’s Mailing Address (if different)</label><input type="text" value="PO Box 8425, Van Nuys, CA 91409" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                            <div><label class="block text-sm font-medium text-slate-700">Hiring Employer’s Telephone Number</label><input type="tel" value="(866) 467-3160" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                             <div><label class="block text-sm font-medium text-slate-700">If the hiring employer is a staffing agency/business (above box checked "Yes"), the following is the other entity for whom this employee will perform work:</label><input type="text" value="N/A" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <h3 class="text-lg font-medium text-slate-800">WAGE INFORMATION</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                             <div><label for="pay-rate" class="block text-sm font-medium text-slate-700">Rate(s) of Pay</label><input type="text" id="pay-rate" name="payRate" placeholder="$XX.XX" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"></div>
+                             <div><label for="overtime-rate" class="block text-sm font-medium text-slate-700">Overtime Rate(s) of Pay</label><input type="text" id="overtime-rate" name="overtimeRate" placeholder="Enter 'N/A' if exempt" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"></div>
+                             <div class="md:col-span-2"><label for="pay-basis" class="block text-sm font-medium text-slate-700">Rate by</label><select id="pay-basis" name="payBasis" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"><option>Hour</option><option>Salary</option><option>Shift</option><option>Day</option><option>Week</option><option>Piece rate</option><option>Commission</option><option>Other</option></select></div>
+                              <div><label class="block text-sm font-medium text-slate-700">Does a written agreement exist providing the rate(s) of pay?</label><select id="written-agreement" name="writtenAgreement" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"><option>No</option><option selected>Yes*Rate(s) stated on Offer Letter. CA OT rate 1.5*</option></select></div>
+                              <div><label class="block text-sm font-medium text-slate-700">If yes, are all rate(s) of pay and bases thereof contained in that written agreement?</label><input type="text" value="Yes" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                             <div><label for="allowances" class="block text-sm font-medium text-slate-700">Allowances, if any, claimed as part of minimum wage (including meal or lodging allowances):</label><input type="text" id="allowances" name="allowances" value="N/A" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"></div>
+                             <div><label for="payday" class="block text-sm font-medium text-slate-700">Regular Payday</label><input type="text" id="payday" name="payday" placeholder="e.g., Bi-Weekly /Every other Friday" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"></div>
+                        </div>
+                    </div>
+                    <p>If the employee has signed the acknowledgment of receipt below, it does not constitute a “voluntary written agreement” as required under the law between the employer and employee in order to credit any meals or lodging against the minimum wage. Any such voluntary written agreement must be evidenced by a separate document.</p>
+                    <div class="form-section">
+                        <h3 class="text-lg font-medium text-slate-800">WORKERS’ COMPENSATION</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                            <div><label class="block text-sm font-medium text-slate-700">Insurance Carrier’s Name</label><input type="text" value="Sentry Insurance" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                             <div><label class="block text-sm font-medium text-slate-700">Policy No.</label><input type="text" value="A0274769" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                            <div class="md:col-span-2"><label class="block text-sm font-medium text-slate-700">Address</label><input type="text" value="P.O. Box 8032, Stevens Point, WI 54481" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                            <div><label class="block text-sm font-medium text-slate-700">Telephone Number</label><input type="tel" value="1-800-473-6879" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <h3 class="text-lg font-medium text-slate-800">PAID SICK LEAVE</h3>
+                        <div class="mt-4 p-4 bg-slate-50 rounded-lg text-sm text-slate-600 space-y-2">
+                             <p>Unless exempt, the employee identified on this notice is entitled to minimum requirements for paid sick leave under state law which provides that an employee:</p>
+                             <ul class="list-disc list-inside ml-4">
+                                 <li>May accrue paid sick leave and may request and use up to 5 days or 40 hours, whichever is greater, of accrued paid sick leave per year;</li>
+                                 <li>May not be terminated or retaliated against for using or requesting the use of paid sick leave; and</li>
+                                 <li>Has the right to file a complaint against an employer who retaliates or discriminates against an employee for: 1) requesting or using sick days; 2) attempting to exercise the right to use paid sick days; 3) filing a complaint or alleging a violation of Article 1.5 section 245 et seq. of the California Labor Code; 4) cooperating in an investigation or prosecution of an alleged violation of this Article or opposing any policy or practice or act that is prohibited by Article 1.5 section 245 et seq. of the California Labor </li>
+                             </ul>
+                             <p class="pt-2 font-medium text-slate-700"> The following applies to the employee identified on this notice: Accrues paid sick leave pursuant to the employer’s policy which satisfies or exceeds the accrual, carryover, and use requirements of Labor Code Section 246.</p>
+                        </div>
+                          <div class="mt-4 space-y-2 hidden">
+                            <label class="block text-sm font-medium text-slate-700"></label>
+                              <input type="radio" id="psl3" name="paidSickLeave" value="3" checked class="hidden">
+                          </div>
+                    </div>
+                    <div class="form-section">
+                        <h3 class="text-lg font-medium text-slate-800">EMERGENCY OR DISASTER DISCLOSURE</h3>
+                        <div class="mt-4 p-4 bg-slate-50 rounded-lg text-sm text-slate-600">
+                             <p>There is no state or federal emergency or disaster declaration applicable to the county or counties where the employee will work issued within 30 days before the employee’s first day of employment that may affect their health and safety during employment.</p>
+                             <input type="checkbox" name="emergencyDisclosure" value="false" checked class="hidden">
+                        </div>
+                    </div>
+                    <div class="form-section">
+                          <h3 class="text-lg font-medium text-slate-800">ACKNOWLEDGEMENT OF RECEIPT</h3>
+                          <p class="text-sm text-slate-600 mt-2">The employee’s signature on this notice merely constitutes acknowledgement of receipt.</p>
+                          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 mt-4">
+                              <div><label class="block text-sm font-medium text-slate-700">PRINT NAME of Employer representative</label><input type="text" value="Cristian Gomez - HR Specialist" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                              <div><label for="employee-name-signature" class="block text-sm font-medium text-slate-700">PRINT NAME of Employee</label><input type="text" id="employee-name-signature" name="employeeNameSignature" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"></div>
+                              <div><label class="block text-sm font-medium text-slate-700">SIGNATURE of Employer Representative</label><input type="text" value="Cristian Gomez" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                              
+                              <!-- <!-- MODIFIED: Notice Form Signature Field -->
+                              <div>
+                                  <label class="block text-sm font-medium text-slate-700">SIGNATURE of Employee</label>
+                                  <button type="button" class="signature-trigger-button mt-1" data-target-input="employee-signature" data-target-preview="employee-signature-preview">
+                                      Click to Sign
+                                  </button>
+                                  <div id="employee-signature-preview" class="signature-preview-box"></div>
+                                  <input type="hidden" id="employee-signature" name="employeeSignature" required>
+                              </div>
+                              <!-- <!-- END MODIFICATION -->
+
+                              <div><label class="block text-sm font-medium text-slate-700">Date</label><input type="date" id="employer-rep-date-display" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm prefilled-field"></div>
+                              <div><label for="employee-signature-date" class="block text-sm font-medium text-slate-700">Date</label><input type="date" id="employee-signature-date" name="employeeSignatureDate" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"></div>
+                          </div>
+                    </div>
+                    <div class="pt-6">
+                        <p class="text-xs text-slate-500">
+                        Labor Code section 2810.5(b) requires that the employer notify you in writing of any changes to the information set
+forth in this Notice within seven calendar days after the time of the changes, unless one of the following applies: (a)
+All changes are reflected on a timely wage statement furnished in accordance with Labor Code section 226; (b) Notice
+of all changes is provided in another writing required by law within seven days of the changes.
+                        <span class="block mt-2 font-semibold">DLSE-NTE (rev 11/2025)</span>
+                        </p>
+                    </div>
+                    <div class="pt-4 flex justify-end items-center gap-4">
+                        <button type="button" id="preview-notice-button" class="secondary-button">Preview Form</button>
+                        <button id="notice-submit-button" type="submit" class="link-button bg-primary">Acknowledge and Submit</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section id="job-description-view" class="view hidden">
+             <div class="bg-white p-6 sm:p-10 rounded-xl shadow-lg">
+                <!-- MODIFIED: Added data-view-target for Back button -->
+                <div class="flex justify-between items-center mb-8"><h2 class="text-3xl font-semibold font-poppins text-slate-800">Job Description</h2><button data-view-target="dashboard-view" class="font-semibold primary-color back-button">&larr; Back to Dashboard</button></div>
+                <form id="job-description-form">
+                    <div>
+                        <label for="job-title-select" class="block text-sm font-medium text-slate-700">Select Your Job Title</label>
+                        <select id="job-title-select" name="jobTitle" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field" size="8">
+                            <option value="" disabled selected>-- Please select your job --</option>
+                        </select>
+                    </div>
+                    <div id="view-jd-button-container" class="mt-4 hidden">
+                        <button type="button" id="view-jd-button" class="font-semibold rounded-md px-4 py-2 border-primary primary-color">View Job Description</button>
+                    </div>
+                    
+                    <!-- 
+                    ===================================
+                    == THIS IS THE SECTION WE DELETED ==
+                    id="jd-paste-section"
+                    ... (textarea and auto-fill button) ...
+                    ===================================
+                    -->
+                    
+                    <div id="acknowledgement-section" class="form-section hidden">
+                        <h3 class="text-lg font-medium text-slate-800">Acknowledgement</h3>
+                        
+                        <!-- THIS IS THE NEW CHECKBOX WE ADDED -->
+                        <div class="col-span-1 md:col-span-2 mt-4 p-4 border rounded-md bg-slate-50">
+                            <label for="jd-read-acknowledgement" class="flex items-center">
+                                <input type="checkbox" id="jd-read-acknowledgement" name="jdReadAcknowledgement" required class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                <span class="ml-3 text-sm font-medium text-slate-700">
+                                    By checking this box, I confirm that I have clicked "View Job Description" and have read and understood the document provided.
+                                </span>
+                            </label>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                            <div><label for="jd-employee-name" class="block text-sm font-medium text-slate-700">Employee Name</label><input type="text" id="jd-employee-name" name="employeeName" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"></div>
+
+                            <div><label for="status" class="block text-sm font-medium text-slate-700">Are you full-time or part-time? (this can be fund in your offer letter)</label><input type="text" id="status" name="status" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"></div>
+
+                            <div><label for="job-location" class="block text-sm font-medium text-slate-700">Your Primary Work Location</label><input type="text" id="job-location" name="jobLocation" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"></div>
+
+                            <!-- <!-- MODIFIED: JD Form Signature Field -->
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700">Signature</label>
+                                <button type="button" class="signature-trigger-button mt-1" data-target-input="jd-employee-signature" data-target-preview="jd-employee-signature-preview">
+                                    Click to Sign
+                                </button>
+                                <div id="jd-employee-signature-preview" class="signature-preview-box"></div>
+                                <input type="hidden" id="jd-employee-signature" name="jdEmployeeSignature" required>
+                            </div>
+                            <!-- <!-- END MODIFICATION -->
+
+                            <div><label for="acknowledgement-date" class="block text-sm font-medium text-slate-700">Date</label><input type="date" id="acknowledgement-date" name="acknowledgementDate" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"></div>
+                        </div>
+                        <div class="pt-4 text-right"><button id="jd-submit-button" type="submit" class="link-button bg-primary">Acknowledge and Submit</button></div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section id="payroll-view" class="view hidden">
+             <div class="bg-white p-6 sm:p-10 rounded-xl shadow-lg">
+                <!-- MODIFIED: Added data-view-target for Back button -->
+                <div class="flex justify-between items-center mb-8"><h2 class="text-3xl font-semibold font-poppins text-slate-800">Payroll Information</h2><button data-view-target="dashboard-view" class="font-semibold primary-color back-button">&larr; Back to Dashboard</button></div>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="PAYROLL_PRESENTATION_LINK_HERE" target="_blank" class="link-button w-full sm:w-auto bg-primary">View Payroll Presentation</a>
+                    <a href="https://drive.google.com/file/d/1ISzqJsaHCooNNPmEHoqg3DB3yK-Cwq8d/view?usp=sharing" target="_blank" class="link-button w-full sm:w-auto bg-primary">View Payroll Calendar</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="benefits-view" class="view hidden">
+             <div class="bg-white p-6 sm:p-10 rounded-xl shadow-lg">
+                 <!-- MODIFIED: Added data-view-target for Back button -->
+                <div class="flex justify-between items-center mb-8"><h2 class="text-3xl font-semibold font-poppins text-slate-800">Benefits Information</h2><button data-view-target="dashboard-view" class="font-semibold primary-color back-button">&larr; Back to Dashboard</button></div>
+                <a href="https://drive.google.com/file/d/1N2YQTvLjDCFvXqSyNFcqLNsDrgQCqqLy/view?usp=sharing" target="_blank" class="link-button mb-8 w-full text-center bg-primary">View Full Benefits Pamphlet</a>
+                
+                <form id="benefits-form" class="space-y-6">
+                    <!-- Step 1: Selection -->
+                    <div>
+                        <label for="benefits-form-select" class="block text-lg font-medium text-slate-700">Select a Form</label>
+                        <select id="benefits-form-select" name="formTypeSelection" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field text-lg p-3">
+                            <option value="" disabled selected>-- Choose Enrollment or Waiver --</option>
+                            <option value="Benefits Enrollment">Benefits Enrollment Form</option>
+                            <option value="Benefits Waiver">Benefits Waiver Form</option>
+                        </select>
+                    </div>
+
+                     <!-- 
+                    ============================================================
+                    ==================== ENROLLMENT FORM =======================
+                    ============================================================
+                    -->
+                    <div id="benefits-enrollment-form" class="hidden space-y-8">
+                        
+                        <!-- 1. Employee Information -->
+                        <fieldset class="form-section">
+                            <legend class="text-xl font-medium text-slate-800">1. Employee Information</legend>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mt-4">
+                                <!-- Row 1 -->
+                                <div class="md:col-span-2"><label for="ben-first-name" class="block text-sm font-medium">First Name</label><input type="text" id="ben-first-name" name="employeeFirstName" required class="mt-1 block w-full editable-field"></div>
+                                <div><label for="ben-mi" class="block text-sm font-medium">M.I.</label><input type="text" id="ben-mi" name="employeeMI" class="mt-1 block w-full editable-field"></div>
+                                <div class="md:col-span-1"><label for="ben-last-name" class="block text-sm font-medium">Last Name</label><input type="text" id="ben-last-name" name="employeeLastName" required class="mt-1 block w-full editable-field"></div>
+                                <!-- Row 2 -->
+                                <div><label for="ben-married" class="block text-sm font-medium">Married</label><select id="ben-married" name="isMarried" class="mt-1 block w-full editable-field"><option>No</option><option>Yes</option></select></div>
+                                <div class="md:col-span-3"><label for="ben-eid" class="block text-sm font-medium">EID</label><input type="text" id="ben-eid" name="employeeEID" class="mt-1 block w-full editable-field"></div>
+                                <!-- Row 3 -->
+                                <div class="md:col-span-3"><label for="ben-address" class="block text-sm font-medium">Address</label><input type="text" id="ben-address" name="employeeAddress" class="mt-1 block w-full editable-field"></div>
+                                <div><label for="ben-apt" class="block text-sm font-medium">Apt #</label><input type="text" id="ben-apt" name="employeeApt" class="mt-1 block w-full editable-field"></div>
+                                <!-- Row 4 -->
+                                <div><label for="ben-city" class="block text-sm font-medium">City</label><input type="text" id="ben-city" name="employeeCity" class="mt-1 block w-full editable-field"></div>
+                                <div><label for="ben-state" class="block text-sm font-medium">State</label><input type="text" id="ben-state" name="employeeState" class="mt-1 block w-full editable-field"></div>
+                                <div><label for="ben-zip" class="block text-sm font-medium">Zip Code</label><input type="text" id="ben-zip" name="employeeZip" class="mt-1 block w-full editable-field"></div>
+                                <!-- Row 5 -->
+                                <div><label for="ben-gender" class="block text-sm font-medium">Gender</label><input type="text" id="ben-gender" name="employeeGender" class="mt-1 block w-full editable-field"></div>
+                                <div><label for="ben-birth-date" class="block text-sm font-medium">Birth Date</label><input type="date" id="ben-birth-date" name="employeeBirthDate" class="mt-1 block w-full editable-field"></div>
+                                <div class="md:col-span-2"><label for="ben-ssn" class="block text-sm font-union">SSN</label><input type="text" id="ben-ssn" name="employeeSSN" class="mt-1 block w-full editable-field"></div>
+                                <!-- Row 6 -->
+                                <div class="md:col-span-2"><label for="ben-hire-date" class="block text-sm font-medium">Hire Date</label><input type="date" id="ben-hire-date" name="employeeHireDate" class="mt-1 block w-full editable-field"></div>
+                                <div class="md:col-span-2"><label for="ben-telephone" class="block text-sm font-medium">Telephone</label><input type="tel" id="ben-telephone" name="employeeTelephone" class="mt-1 block w-full editable-field"></div>
+                                <!-- Row 7 -->
+                                <div class="md:col-span-2"><label for="ben-email" class="block text-sm font-medium">Email</label><input type="email" id="ben-email" name="employeeEmail" class="mt-1 block w-full editable-field"></div>
+                                <div class="md:col-span-2"><label for="ben-language" class="block text-sm font-medium">Language</label><input type="text" id="ben-language" name="employeeLanguage" class="mt-1 block w-full editable-field"></div>
+                                <!-- Row 8 -->
+                                <div class="md:col-span-2"><label for="ben-location" class="block text-sm font-medium">Location</label><input type="text" id="ben-location" name="employeeLocation" class="mt-1 block w-full editable-field"></div>
+                                <div class="md:col-span-2"><label for="ben-emp-type" class="block text-sm font-medium">Employment Type</label><select id="ben-emp-type" name="employeeEmploymentType" class="mt-1 block w-full editable-field"><option>Full-Time</option><option>Part-Time</option></select></div>
+                                <!-- Row 9 -->
+                                <div><label for="ben-hours" class="block text-sm font-medium">Scheduled Hours/Week</label><input type="number" id="ben-hours" name="employeeScheduledHours" class="mt-1 block w-full editable-field"></div>
+                                <div class="md:col-span-3"><label for="ben-job-title" class="block text-sm font-medium">Job Title</label><input type="text" id="ben-job-title" name="employeeJobTitle" class="mt-1 block w-full editable-field"></div>
+                                <!-- Row 10 -->
+                                <div><label for="ben-comp" class="block text-sm font-medium">Compensation $</label><input type="text" id="ben-comp" name="employeeCompensation" class="mt-1 block w-full editable-field"></div>
+                                <div><label for="ben-comp-type" class="block text-sm font-medium">Comp. Type</label><select id="ben-comp-type" name="employeeCompensationType" class="mt-1 block w-full editable-field"><option>Hourly</option><option>Salary</option></select></div>
+                            </div>
+                        </fieldset>
+
+                        <!-- 2. Dependent Information -->
+                        <fieldset class="form-section">
+                            <legend class="text-xl font-medium text-slate-800">2. Dependent Information</legend>
+                            <div class="text-sm text-slate-600 mt-2 mb-4">Please complete all fields for all dependents you wish to enroll.</div>
+                            <!-- Dependent 1 -->
+                            <div class="grid grid-cols-1 md:grid-cols-5 gap-x-6 gap-y-4 p-4 border rounded-lg bg-slate-50">
+                                <h3 class="md:col-span-5 text-base font-medium text-slate-700">Dependent 1</h3>
+                                <div class="md:col-span-2"><label class="block text-sm font-medium">First and Last Name</label><input type="text" name="dep1Name" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Relationship</label><input type="text" name="dep1Relationship" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Date of Birth</label><input type="date" name="dep1BirthDate" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Gender</label><input type="text" name="dep1Gender" class="mt-1 block w-full editable-field"></div>
+                                <div class="md:col-span-2"><label class="block text-sm font-medium">Social Security #</label><input type="text" name="dep1SSN" class="mt-1 block w-full editable-field"></div>
+                            </div>
+                            <!-- Dependent 2 -->
+                            <div class="grid grid-cols-1 md:grid-cols-5 gap-x-6 gap-y-4 p-4 border rounded-lg bg-slate-50 mt-4">
+                                <h3 class="md:col-span-5 text-base font-medium text-slate-700">Dependent 2</h3>
+                                <div class="md:col-span-2"><label class="block text-sm font-medium">First and Last Name</label><input type="text" name="dep2Name" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Relationship</label><input type="text" name="dep2Relationship" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Date of Birth</label><input type="date" name="dep2BirthDate" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Gender</label><input type="text" name="dep2Gender" class="mt-1 block w-full editable-field"></div>
+                                <div class="md:col-span-2"><label class="block text-sm font-medium">Social Security #</label><input type="text" name="dep2SSN" class="mt-1 block w-full editable-field"></div>
+                            </div>
+                            <!-- Dependent 3 -->
+                            <div class="grid grid-cols-1 md:grid-cols-5 gap-x-6 gap-y-4 p-4 border rounded-lg bg-slate-50 mt-4">
+                                <h3 class="md:col-span-5 text-base font-medium text-slate-700">Dependent 3</h3>
+                                <div class="md:col-span-2"><label class="block text-sm font-medium">First and Last Name</label><input type="text" name="dep3Name" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Relationship</label><input type="text" name="dep3Relationship" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Date of Birth</label><input type="date" name="dep3BirthDate" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Gender</label><input type="text" name="dep3Gender" class="mt-1 block w-full editable-field"></div>
+                                <div class="md:col-span-2"><label class="block text-sm font-medium">Social Security #</label><input type="text" name="dep3SSN" class="mt-1 block w-full editable-field"></div>
+                            </div>
+                            <!-- Dependent 4 -->
+                            <div class="grid grid-cols-1 md:grid-cols-5 gap-x-6 gap-y-4 p-4 border rounded-lg bg-slate-50 mt-4">
+                                <h3 class="md:col-span-5 text-base font-medium text-slate-700">Dependent 4</h3>
+                                <div class="md:col-span-2"><label class="block text-sm font-medium">First and Last Name</label><input type="text" name="dep4Name" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Relationship</label><input type="text" name="dep4Relationship" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Date of Birth</label><input type="date" name="dep4BirthDate" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Gender</label><input type="text" name="dep4Gender" class="mt-1 block w-full editable-field"></div>
+                                <div class="md:col-span-2"><label class="block text-sm font-medium">Social Security #</label><input type="text" name="dep4SSN" class="mt-1 block w-full editable-field"></div>
+                            </div>
+                        </fieldset>
+
+                        <!-- 3. Benefits Options -->
+                        <fieldset class="form-section">
+                            <legend class="text-xl font-medium text-slate-800">3. Benefits Options</legend>
+                            <p class="text-sm text-slate-600 mt-2 mb-4">Rates listed are bi-weekly payroll deduction amounts. Medical premiums are based on age. Please reference the rate tables provided for your payroll deduction amount.</p>
+                            
+                            <!-- MEDICAL -->
+                            <h3 class="text-lg font-medium text-slate-700">Medical</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg bg-slate-50">
+                                <div><label class="block text-sm font-medium">Medical Plan</label><select name="medicalChoice" class="mt-1 block w-full editable-field" onchange="toggleWaiveReason(this, 'medical-waive-reason')">
+                                    <option value="" disabled selected>-- Select --</option>
+                                    <option value="Kaiser Gold 80 HMO 250/35 + Child Dental">Kaiser Gold 80 HMO 250/35</option>
+                                    <option value="Kaiser Silver 70 HMO 1900/65 + Child Dental Alt">Kaiser Silver 70 HMO 1900/65</option>
+                                    <option value="Waive Coverage">Waive Coverage</option>
+                                </select></div>
+                                <div><label class="block text-sm font-medium">Coverage Tier</label><select name="medicalTier" class="mt-1 block w-full editable-field">
+                                    <option value="" disabled selected>-- Select --</option>
+                                    <option value="Employee">Employee ($0.00)</option>
+                                    <option value="Employee + Spouse">Employee + Spouse</option>
+                                    <option value="Employee + Child(ren)">Employee + Child(ren)</option>
+                                    <option value="Employee + Family">Employee + Family</option>
+                                    <option value="N/A - Waived">N/A - Waived</option>
+                                </select></div>
+                                <div><label class="block text-sm font-medium">Bi-weekly Cost</label><input type="text" name="medicalCost" placeholder="See rate table" class="mt-1 block w-full editable-field"></div>
+                                <div id="medical-waive-reason" class="hidden md:col-span-3"><label class="block text-sm font-medium">Reason for Waiving</label><select name="medicalWaiveReason" class="mt-1 block w-full editable-field"><option>Spouse Plan</option><option>Parent’s Plan</option><option>Individual Policy</option><option>Medi-Cal</option><option>No Coverage</option><option>Other</option></select></div>
+                            </div>
+                            
+                            <!-- DENTAL -->
+                            <h3 class="text-lg font-medium text-slate-700 mt-6">Dental</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border rounded-lg bg-slate-50">
+                                <div><label class="block text-sm font-medium">Dental Plan</label><select name="dentalChoice" class="mt-1 block w-full editable-field" onchange="toggleWaiveReason(this, 'dental-waive-reason')">
+                                    <option value="" disabled selected>-- Select --</option>
+                                    <option value="Sunlife Dental PPO Plan">Sunlife Dental PPO Plan</option>
+                                    <option value="Waive Coverage">Waive Coverage</option>
+                                </select></div>
+                                <div><label class="block text-sm font-medium">Coverage Tier</label><select name="dentalTier" class="mt-1 block w-full editable-field">
+                                    <option value="" disabled selected>-- Select --</option>
+                                    <option value="Employee ($10.80)">Employee ($10.80)</option>
+                                    <option value="Employee + Spouse ($32.13)">Employee + Spouse ($32.13)</option>
+                                    <option value="Employee + Child(ren) ($36.55)">Employee + Child(ren) ($36.55)</option>
+                                    <option value="Employee + Family ($57.86)">Employee + Family ($57.86)</option>
+                                    <option value="N/A - Waived">N/A - Waived</option>
+                                </select></div>
+                                <div id="dental-waive-reason" class="hidden md:col-span-2"><label class="block text-sm font-medium">Reason for Waiving</label><select name="dentalWaiveReason" class="mt-1 block w-full editable-field"><option>Spouse Plan</option><option>Parent’s Plan</option><option>Individual Policy</option><option>Medi-Cal</option><option>No Coverage</option><option>Other</option></select></div>
+                            </div>
+
+                            <!-- VISION -->
+                            <h3 class="text-lg font-medium text-slate-700 mt-6">Vision</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border rounded-lg bg-slate-50">
+                                <div><label class="block text-sm font-medium">Vision Plan</label><select name="visionChoice" class="mt-1 block w-full editable-field" onchange="toggleWaiveReason(this, 'vision-waive-reason')">
+                                    <option value="" disabled selected>-- Select --</option>
+                                    <option value="Sunlife VSP Plan">Sunlife VSP Plan</option>
+                                    <option value="Waive Coverage">Waive Coverage</option>
+                                </select></div>
+                                <div><label class="block text-sm font-medium">Coverage Tier</label><select name="visionTier" class="mt-1 block w-full editable-field">
+                                    <option value="" disabled selected>-- Select --</option>
+                                    <option value="Employee ($3.86)">Employee ($3.86)</option>
+                                    <option value="Employee + Spouse ($8.30)">Employee + Spouse ($8.30)</option>
+                                    <option value="Employee + Child(ren) ($7.52)">Employee + Child(ren) ($7.52)</option>
+                                    <option value="Employee + Family ($11.98)">Employee + Family ($11.98)</option>
+                                    <option value="N/A - Waived">N/A - Waived</option>
+                                </select></div>
+                                <div id="vision-waive-reason" class="hidden md:col-span-2"><label class="block text-sm font-medium">Reason for Waiving</label><select name="visionWaiveReason" class="mt-1 block w-full editable-field"><option>Spouse Plan</option><option>Parent’s Plan</option><option>Individual Policy</option><option>Medi-Cal</option><option>No Coverage</option><option>Other</option></select></div>
+                            </div>
+                        </fieldset>
+
+                        <!-- 4. Beneficiary Information -->
+                        <fieldset class="form-section">
+                            <legend class="text-xl font-medium text-slate-800">4. Beneficiary Information (for Life / AD&D)</legend>
+                            <p class="text-sm text-slate-600 mt-2 mb-4">Basic Life/AD&D is employer-paid and enrollment is automatic. Please designate at least one beneficiary.</p>
+                            <!-- Beneficiary 1 -->
+                            <div class="grid grid-cols-1 md:grid-cols-6 gap-x-6 gap-y-4 p-4 border rounded-lg bg-slate-50">
+                                <h3 class="md:col-span-6 text-base font-medium text-slate-700">Primary Beneficiary</h3>
+                                <div class="md:col-span-2"><label class="block text-sm font-medium">First and Last Name</label><input type="text" name="ben1Name" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Relationship</label><input type="text" name="ben1Relationship" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Date of Birth</label><input type="date" name="ben1BirthDate" class="mt-1 block w-full editable-field"></div>
+                                <div class="md:col-span-1"><label class="block text-sm font-medium">Social Security #</label><input type="text" name="ben1SSN" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">%</label><input type="number" name="ben1Percentage" class="mt-1 block w-full editable-field"></div>
+                            </div>
+                            <!-- Beneficiary 2 -->
+                            <div class="grid grid-cols-1 md:grid-cols-6 gap-x-6 gap-y-4 p-4 border rounded-lg bg-slate-50 mt-4">
+                                <h3 class="md:col-span-6 text-base font-medium text-slate-700">Contingent Beneficiary (Optional)</h3>
+                                <div class="md:col-span-2"><label class="block text-sm font-medium">First and Last Name</label><input type="text" name="ben2Name" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Relationship</label><input type="text" name="ben2Relationship" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">Date of Birth</label><input type="date" name="ben2BirthDate" class="mt-1 block w-full editable-field"></div>
+                                <div class="md:col-span-1"><label class="block text-sm font-medium">Social Security #</label><input type="text" name="ben2SSN" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">%</label><input type="number" name="ben2Percentage" class="mt-1 block w-full editable-field"></div>
+                            </div>
+                        </fieldset>
+
+                        <!-- 5. Voluntary Benefits -->
+                        <fieldset class="form-section">
+                            <legend class="text-xl font-medium text-slate-800">5. Voluntary Benefits</legend>
+                            <p class="text-sm text-slate-600 mt-2 mb-4">Rates for some plans are based on age, election, or salary. Please reference the rate tables.</p>
+                            
+                            <!-- Voluntary Life/AD&D -->
+                            <h3 class="text-lg font-medium text-slate-700">Voluntary Supplemental Life / AD&D</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 p-4 border rounded-lg bg-slate-50">
+                                <div class="md:col-span-4"><label class="block text-sm font-medium">Choice</label><select name="volLifeChoice" class="mt-1 block w-full editable-field" onchange="toggleBenefitSection(this, 'vol-life-options')">
+                                    <option value="Waive Coverage" selected>Waive Coverage</option>
+                                    <option value="Elect Coverage">Elect Coverage</option>
+                                </select></div>
+                                <div id="vol-life-options" class="hidden md:col-span-4 grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div><label class="block text-sm font-medium">Employee Amount</label><input type="text" name="volLifeEmployeeAmount" placeholder="$10,000 - $70,000+" class="mt-1 block w-full editable-field"></div>
+                                    <div><label class="block text-sm font-medium">Spouse Amount</label><input type="text" name="volLifeSpouseAmount" placeholder="$10,000+" class="mt-1 block w-full editable-field"></div>
+                                    <div><label class="block text-sm font-medium">Child(ren) Amount</label><input type="text" name="volLifeChildAmount" placeholder="$2,500 - $10,000+" class="mt-1 block w-full editable-field"></div>
+                                </div>
+                            </div>
+
+                            <!-- Voluntary STD / LTD -->
+                            <h3 class="text-lg font-medium text-slate-700 mt-6">Voluntary Short Term & Long Term Disability</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border rounded-lg bg-slate-50">
+                                <div><label class="block text-sm font-medium">Voluntary Short Term Disability (STD)</label><select name="volSTDChoice" class="mt-1 block w-full editable-field">
+                                    <option value="Waive Coverage" selected>Waive Coverage</option>
+                                    <option value="Elect Coverage">Elect Coverage (See rate table)</option>
+                                </select></div>
+                                <div><label class="block text-sm font-medium">Voluntary Long Term Disability (LTD)</label><select name="volLTDChoice" class="mt-1 block w-full editable-field">
+                                    <option value="Waive Coverage" selected>Waive Coverage</option>
+                                    <option value="Elect Coverage">Elect Coverage (See rate table)</option>
+                                </select></div>
+                            </div>
+                            
+                            <!-- Voluntary Accident -->
+                            <h3 class="text-lg font-medium text-slate-700 mt-6">Voluntary Accident</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border rounded-lg bg-slate-50">
+                                <div><label class="block text-sm font-medium">Choice</label><select name="volAccidentChoice" class="mt-1 block w-full editable-field" onchange="toggleBenefitSection(this, 'vol-accident-options')">
+                                    <option value="Waive Coverage" selected>Waive Coverage</option>
+                                    <option value="Elect Coverage">Elect Coverage</option>
+                                </select></div>
+                                <div id="vol-accident-options" class="hidden"><label class="block text-sm font-medium">Coverage Tier</label><select name="volAccidentTier" class="mt-1 block w-full editable-field">
+                                    <option value="" disabled selected>-- Select --</option>
+                                    <option value="Employee ($4.48)">Employee ($4.48)</option>
+                                    <option value="Employee + Spouse ($7.81)">Employee + Spouse ($7.81)</option>
+                                    <option value="Employee + Child(ren) ($9.08)">Employee + Child(ren) ($9.08)</option>
+                                    <option value="Employee + Family ($12.42)">Employee + Family ($12.42)</option>
+                                </select></div>
+                            </div>
+                            
+                            <!-- Voluntary Critical Illness -->
+                            <h3 class="text-lg font-medium text-slate-700 mt-6">Voluntary Critical Illness</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 p-4 border rounded-lg bg-slate-50">
+                                <div class="md:col-span-4"><label class="block text-sm font-medium">Choice</label><select name="volCriticalChoice" class="mt-1 block w-full editable-field" onchange="toggleBenefitSection(this, 'vol-critical-options')">
+                                    <option value="Waive Coverage" selected>Waive Coverage</option>
+                                    <option value="Elect Coverage">Elect Coverage</option>
+                                </select></div>
+                                <div id="vol-critical-options" class="hidden md:col-span-4 grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div><label class="block text-sm font-medium">Employee Amount</label><input type="text" name="volCriticalEmployeeAmount" placeholder="$10,000 - $40,000+" class="mt-1 block w-full editable-field"></div>
+                                    <div><label class="block text-sm font-medium">Spouse Amount</label><input type="text" name="volCriticalSpouseAmount" placeholder="$10,000 - $40,000+" class="mt-1 block w-full editable-field"></div>
+                                    <div><label class="block text-sm font-medium">Child(ren) Amount</label><input type="text" name="volCriticalChildAmount" placeholder="$5,000 - $20,000+" class="mt-1 block w-full editable-field"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- HealthiestYou -->
+                            <h3 class="text-lg font-medium text-slate-700 mt-6">HealthiestYou (Teledoc)</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border rounded-lg bg-slate-50">
+                                <div><label class="block text-sm font-medium">Choice</label><select name="healthiestYouChoice" class="mt-1 block w-full editable-field">
+                                    <option value="Elect Coverage ($6.00)">Elect Coverage ($6.00)</option>
+                                    <option value="Waive Coverage" selected>Waive Coverage</option>
+                                </select></div>
+                            </div>
+                            
+                            <!-- FSA -->
+                            <h3 class="text-lg font-medium text-slate-700 mt-6">Flexible Spending Accounts (FSA)</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border rounded-lg bg-slate-50">
+                                <div><label class="block text-sm font-medium">FSA Healthcare (Annual Amount)</label><input type="text" name="fsaHealthcareAmount" placeholder="Max $3,300" class="mt-1 block w-full editable-field"></div>
+                                <div><label class="block text-sm font-medium">FSA Dependent Care (Annual Amount)</label><input type="text" name="fsaDependentCareAmount" placeholder="Max $5,000" class="mt-1 block w-full editable-field"></div>
+                            </div>
+
+                        </fieldset>
+                    </div>
+
+                    <div id="benefits-waiver-form" class="hidden space-y-8">
+                        <fieldset class="form-section">
+                            <legend class="text-xl font-medium text-slate-800">1. Employee Information (for Waiver)</legend>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mt-4">
+                                <div class="md:col-span-2"><label for="wav-first-name" class="block text-sm font-medium">First Name</label><input type="text" id="wav-first-name" name="employeeFirstName" required class="mt-1 block w-full editable-field"></div>
+                                <div><label for="wav-mi" class="block text-sm font-medium">M.I.</label><input type="text" id="wav-mi" name="employeeMI" class="mt-1 block w-full editable-field"></div>
+                                <div><label for="wav-last-name" class="block text-sm font-medium">Last Name</label><input type="text" id="wav-last-name" name="employeeLastName" required class="mt-1 block w-full editable-field"></div>
+                                
+                                <div><label for="wav-ssn" class="block text-sm font-medium">Social Security #</label><input type="text" id="wav-ssn" name="employeeSSN" required class="mt-1 block w-full editable-field"></div>
+                                <div><label for="wav-birth-date" class="block text-sm font-medium">Date of Birth</label><input type="date" id="wav-birth-date" name="employeeBirthDate" required class="mt-1 block w-full editable-field"></div>
+                                <div><label for="wav-hire-date" class="block text-sm font-medium">Date of Hire</label><input type="date" id="wav-hire-date" name="employeeHireDate" required class="mt-1 block w-full editable-field"></div>
+                                
+                                <div><label for="wav-married" class="block text-sm font-medium">Are you Married?</label><select id="wav-married" name="isMarried" class="mt-1 block w-full editable-field"><option>No</option><option>Yes</option></select></div>
+                                <div><label for="wav-children" class="block text-sm font-medium">Do you have children?</label><select id="wav-children" name="hasChildren" class="mt-1 block w-full editable-field"><option>No</option><option>Yes</option></select></div>
+                            </div>
+                        </fieldset>
+                        
+                        <fieldset class="form-section">
+                            <legend class="text-xl font-medium text-slate-800">2. Reason for Waiving</legend>
+                            <p class="text-sm text-slate-600 mt-2 mb-4">I have been offered the opportunity to be enrolled in health coverage and choose to decline medical coverage for the following reason:</p>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium">Reason:</label>
+                                    <select id="declineReason" name="declineReason" class="mt-1 block w-full editable-field" onchange="toggleWaiveDetails(this.value)">
+                                        <option value="Other medical coverage">I have other medical coverage</option>
+                                        <option value="No other coverage">I do not have other coverage</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium">I decline enrollment for:</label>
+                                    <select name="declineForWhom" class="mt-1 block w-full editable-field">
+                                        <option>Myself</option>
+                                        <option>My spouse</option>
+                                        <option>My child(ren)</option>
+                                        <option>My entire household</option>
+                                    </select>
+                                </div>
+
+                                 <p class="text-sm text-slate-600 mt-2 mb-4"><i/><b/>...in my employer’s medical plan and do not have other coverage. I understand that under the Affordable Care
+Act by waiving my employer’s affordable, minimum value health coverage for myself and/or my family (if
+applicable):
+− I may be subject to penalties under the individual health insurance mandate (which may vary based on federal
+or state tax rules);
+− I understand that no member of my household will be eligible for subsidized coverage through the Health
+Insurance Marketplaces or Covered CA; and
+− I acknowledge that unless I have a special qualifying event occurs that would result in eligibility, I will not be
+given another opportunity to enroll in the group health plan until the next annual open enrollment.</b></i></p>                                
+                                <div id="other-coverage-details" class="space-y-4">
+                                     <h3 class="text-base font-medium text-slate-700 pt-2">Other Coverage Details</h3>
+                                     <div>
+                                         <label class="block text-sm font-medium">Insurance Company / Employer Name:</label>
+                                         <input type="text" name="otherCoverageProvider" class="mt-1 block w-full editable-field">
+                                     </div>
+                                     <div>
+                                         <label class="block text-sm font-medium">Coverage Type:</label>
+                                         <select name="otherCoverageType" class="mt-1 block w-full editable-field">
+                                             <option>Medicare</option>
+                                             <option>Medi-Cal</option>
+                                             <option>Parent’s Plan</option>
+                                             <option>Spouse’s Plan</option>
+                                             <option>Individual Coverage</option>
+                                             <option>Military</option>
+                                <div>
+                                    <label class="block text-sm font-medium">I decline enrollment for:</label>
+                                    <select name="declineForWhom" class="mt-1 block w-full editable-field">
+                                    </select>
+                                </div>
+
+                                <div class="text-sm text-slate-600 mt-2 mb-4 space-y-3">
+    
+    <!-- Start of Italicized Section -->
+    <div class="italic">
+        <p>
+            Since you are declining enrollment for yourself or dependents (including your spouse) because of other health
+            care coverage, you may enroll yourself or members of your household in this plan prior to the next open
+            enrollment period under very limited certain circumstances. To do this, you must have <strong>involuntarily lost other
+            qualifying coverage</strong> and we must receive your enrollment application within <strong>30 days</strong> after the other coverage
+            ended.
+        </p>
+    <div class="italic">
+        <p>
+            Additionally, if you have new dependents as a result of <strong>marriage, birth, adoption, or placement for
+            adoption</strong>, you must notify us within <strong>30 days</strong> of these events of your intent to enroll based on this special
+            enrollment event. If you, your spouse and/or your child/children become eligible or lose eligibility for <strong>Medi-Cal or a State’s Children’s
+            Health Insurance Program</strong>, you may enroll or terminate coverage for the impacted family member(s) in your
+            employer’s plan provided we receive your completed enrollment application within <strong>60 days</strong> of these events.
+        </p>
+            <div class="italic">
+                <!-- REVISION: Added 'text-red-600' class to this paragraph -->
+                <p class="text-red-600">
+                    Failure to enroll after one of these events is treated as a waiver of coverage, and you could be <strong>subject to ACA
+                    penalties</strong> and will <strong>not be eligible for subsidized coverage</strong> through the Health Insurance Marketplace.
+                </p>
+            <!-- End of Italicized Section -->
+
+            <!-- Start of Boded Section Below -->
+            <p class="font-bold">
+                I understand that if I enroll in my employer’s coverage but waive coverage for my spouse and/or child(ren),
+                the other members of my household (spouse and/or children) are not eligible for advance tax credit/
+                premium subsidies through the Health Insurance Marketplace or Covered CA for current or future plan
+                years.
+            </p>
+            <!-- End of Boded Section Below -->
+                                         </select>
+                                     </div>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </div>
+
+                        <!-- 
+                        <!-- 
+                        <!-- 
+                        ============================================================
+                        ================== SHARED ACKNOWLEDGEMENT ==================
+                        ============================================================
+                        -->
+                        <div id="benefits-acknowledgement" class="hidden form-section"> <!-- Initially hidden -->
+                            <h3 class="text-xl font-medium text-slate-800">Acknowledgement</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                                
+                                <!-- This field is ONLY for the WAIVER form's acknowledgement PDF -->
+                                <div id="waiver-name-field" class="hidden">
+                                    <label for="benefits-employee-name" class="block text-sm font-medium text-slate-700">Employee Name (For Waiver PDF)</label>
+                                    <input type="text" id="benefits-employee-name" name="employeeName" class="mt-1 block w-full editable-field">
+                                </div>
+
+                                <div><label for="benefits-date" class="block text-sm font-medium text-slate-700">Date</label><input type="date" id="benefits-date" name="benefitsDate" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm editable-field"></div>
+                                
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-slate-700">Signature</label>
+                                    <button type="button" class="signature-trigger-button mt-1" data-target-input="benefits-signature" data-target-preview="benefits-signature-preview">
+                                        Click to Sign
+                                    </button>
+                                    <div id="benefits-signature-preview" class="signature-preview-box"></div>
+                                    <input type="hidden" id="benefits-signature" name="benefitsSignature" required>
+                                </div>
+
+                            </div>
+                            <p class="text-sm text-slate-600 mt-2 mb-4"><i/><b/>I am selecting the above benefit option for the 2025 plan year. I understand that I am enrolling in all coverages selected on this
+                            form. If my employment terminates, I understand that Hope The Mission will deduct the balance owed on my monthly premium
+                          costs from my final paycheck. I understand that I cannot change these elections during the plan year unless I have a qualifying
+                          event. I elect to have eligible health and/or other insurance premiums deducted from my paycheck pre-tax or post-tax (as
+                            specified), per pay period. I understand that if I waive medical coverage and do not have other qualified coverage, I may be
+                            subject to a penalty. I also understand that I am not eligible for subsidized Covered CA coverage because my employer offers
+                            me affordable coverage.</b></i></p>
+
+                        <div class="pt-4 text-right"><button type="submit" class="link-button bg-primary">Acknowledge and Submit</button></div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section id="hr-policies-view" class="view hidden">
+             <div class="bg-white p-6 sm:p-10 rounded-xl shadow-lg">
+                 <!-- MODIFIED: Added data-view-target for Back button -->
+                <div class="flex justify-between items-center mb-8"><h2 class="text-3xl font-semibold font-poppins text-slate-800">HR Policies</h2><button data-view-target="dashboard-view" class="font-semibold primary-color back-button">&larr; Back to Dashboard</button></div>
+                <div class="space-y-4 text-sm text-slate-600">
+                    <details class="p-4 border rounded-lg bg-slate-50"><summary class="font-medium cursor-pointer">1. Code of Conduct & Ethics</summary><p class="mt-2">This policy outlines the expected standards of behavior for all employees, emphasizing integrity, respect, and professionalism in all interactions with clients, colleagues, and the community.</p></details>
+                    <details class="p-4 border rounded-lg bg-slate-50"><summary class="font-medium cursor-pointer">2. Confidentiality and Client Privacy</summary><p class="mt-2">All client information is strictly confidential. This policy details the procedures for handling sensitive data, ensuring compliance with privacy laws and maintaining the trust of those we serve.</p></details>
+                    <details class="p-4 border rounded-lg bg-slate-50"><summary class="font-medium cursor-pointer">3. Health and Safety in the Workplace</summary><p class="mt-2">We are committed to providing a safe environment. This policy includes protocols for emergency situations, incident reporting, and de-escalation techniques when working with clients in distress.</p></details>
+                    <details class="p-4 border rounded-lg bg-slate-50"><summary class="font-medium cursor-pointer">4. Anti-Harassment and Non-Discrimination</summary><p class="mt-2">Hope the Mission maintains a work environment free from all forms of harassment and discrimination. This policy provides a clear process for reporting and addressing any violations.</p></details>
+                    <details class="p-4 border rounded-lg bg-slate-50"><summary class="font-medium cursor-pointer">5. Drug-Free Workplace Policy</summary><p class="mt-2">To ensure the safety and well-being of our employees and clients, the unlawful manufacture, distribution, possession, or use of controlled substances is prohibited in the workplace.</p></details>
+                </div>
+            </div>
+        </section>
+        
+        <section id="learning-dev-view" class="view hidden">
+             <div class="bg-white p-6 sm:p-10 rounded-xl shadow-lg">
+                <!-- MODIFIED: Added data-view-target for Back button -->
+                <div class="flex justify-between items-center mb-8"><h2 class="text-3xl font-semibold font-poppins text-slate-800">Learning & Development</h2><button data-view-target="dashboard-view" class="font-semibold primary-color back-button">&larr; Back to Dashboard</button></div>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="LEARNING_PRESENTATION_1_LINK_HERE" target="_blank" class="link-button w-full sm:w-auto bg-primary">Presentation Part 1</a>
+                    <a href="LEARNING_PRESENTATION_2_LINK_HERE" target="_blank" class="link-button w-full sm:w-auto bg-primary">Presentation Part 2</a>
+                    <a href="LEARNING_PRESENTATION_3_LINK_HERE" target="_blank" class="link-button w-full sm:w-auto bg-primary">Presentation Part 3</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="confirmation-view" class="view hidden">
+            <div class="bg-white p-12 rounded-xl shadow-lg text-center">
+                <svg class="mx-auto h-16 w-16 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <h2 id="confirmation-title" class="mt-4 text-3xl font-semibold text-gray-900">Thank You!</h2>
+                <p id="confirmation-message" class="mt-2 text-gray-600">Your form has been submitted successfully.</p>
+                <!-- MODIFIED: Added data-view-target for Back button -->
+                <button data-view-target="dashboard-view" class="mt-8 inline-flex items-center rounded-md border border-transparent px-6 py-3 text-base font-medium text-white shadow-sm bg-primary back-button">Back to Dashboard</button>
+            </div>
+        </section>
+    </div>
+    
+    <div id="jd-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4"><h2 class="text-2xl font-semibold font-poppins text-slate-800">Official Job Description</h2><button id="close-jd-modal" class="text-3xl font-bold text-slate-500 hover:text-slate-800">&times;</button></div>
+            <iframe id="jd-iframe" class="modal-iframe" src=""></iframe>
+        </div>
+    </div>
+
+    <!-- Preview Modal for Notice to Employee -->
+    <div id="preview-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-semibold font-poppins text-slate-800">Form Preview</h2>
+                <div class="flex gap-4">
+                    <button id="print-preview-button" class="secondary-button">Print</button>
+                    <button id="close-preview-modal" class="text-3xl font-bold text-slate-500 hover:text-slate-800">&times;</button>
+                </div>
+            </div>
+            <div id="preview-content" class="text-sm text-slate-600 space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- <!-- NEW: Signature Pad Modal -->
+    <div id="signature-modal" class="modal-overlay hidden">
+        <div id="signature-modal-content" class="modal-content">
+            <h2 class="text-2xl font-semibold font-poppins text-slate-800 mb-4">Please Sign Below</h2>
+            <div id="signature-canvas-wrapper">
+                <canvas id="signature-canvas"></canvas>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button id="sig-save-button" class="link-button bg-primary flex-1">Save Signature</button>
+                <button id="sig-clear-button" class="secondary-button flex-1">Clear</button>
+                <button id="sig-cancel-button" class="secondary-button flex-1" style="background-color: #f87171; color: white;">Cancel</button>
+            </div>
+        </div>
+    </div>
+    <!-- <!-- END NEW --> 
+
+
+    <footer class="w-full mt-auto">
+        <div class="bg-slate-800 text-slate-300 p-8 md:p-12">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div><h3 class="text-lg font-bold text-white mb-4">Administrative Offices</h3><p class="text-sm">16641 Roscoe Place, North Hills, CA 91343</p><p class="text-sm mt-4">Phone: (818) 392-0020</p><p class="text-sm">Email: info@hopethemission.org</p></div>
+                <div><h3 class="text-lg font-bold text-white mb-4">Mailing Address</h3><p class="text-sm">PO Box 8425, Van Nuys, CA 91409</p></div>
+                <div><p class="text-sm">Hope the Mission is a 501(c)(3) non-profit organization qualified to receive tax-deductible donations.</p><p class="text-sm mt-4">Tax ID 27-2055273</p></div>
+            </div>
+        </div>
+        <div class="bg-slate-900 text-slate-400 text-sm py-4 px-8">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+                <p>&copy; 2025 Hope the Mission</p>
+                <div class="mt-2 md:mt-0">
+                    <a href="https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=06d7041e-434e-4a26-b774-f9cb280dfc9b&ccId=19000101_000001&type=JS&lang=en_US&selectedMenuKey=CareerCenter" target="_blank" class="hover:text-white px-2">Careers</a>
+                    <a href="https://hopethemission.org/contact-us/" target="_blank" class="hover:text-white px-2">Contact Us</a>
+                    <a href="https://hopethemission.org/privacy-policy-2/" target="_blank" class="hover:text-white px-2">Privacy Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- <!-- NEW: Signature Pad Library --> 
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+
+<!-- part 2 ends here, ready for part 3 -->
+<!-- ... (previous code from Part 2) ... -->
+
+<!-- ========================================================= -->
+<!-- == START: NEW INTEGRATED JAVASCRIPT == -->
+<!-- ========================================================= -->
+<script type="module">
+    /**
+     * Hope the Mission - New Hire Onboarding Portal Script
+     * This script handles:
+     * 1. Sign-In logic
+     * 2. View switching (showing/hiding sections)
+     * 3. Form submission to Google Apps Script
+     * 4. Signature pad functionality
+     * 5. Dynamic form logic (benefits, job descriptions)
+     * 6. Form preview and print
+     */
+
+    // --- 1. CONFIGURATION ---
+    // REVISION: This URL must be your latest, correct deployment URL
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwT-B2xNH1TDxQOrh4HouF_chkaifeL78t_1IN7hX2HADGuNbzAJt_L59-6VIX_vwFxCA/exec';
+
+    // --- 2. ELEMENT SELECTORS ---
+    const allViews = document.querySelectorAll('.view');
+
+    // Sign-In View
+    const signinForm = document.getElementById('signin-form');
+    const signinSubmitButton = document.getElementById('signin-submit-button');
+    const signinLoadingMessage = document.getElementById('signin-loading-message');
+    const signinErrorMessage = document.getElementById('signin-error-message');
+    const signinNameInput = document.getElementById('employee-name');
+    const signinSignatureInput = document.getElementById('signin-signature');
+
+    // Notice Form
+    const noticeForm = document.getElementById('notice-form');
+    const previewNoticeButton = document.getElementById('preview-notice-button');
+
+    // Job Description Form
+    const jobDescriptionForm = document.getElementById('job-description-form');
+    const jobTitleSelect = document.getElementById('job-title-select');
+    const acknowledgementSection = document.getElementById('acknowledgement-section');
+    const jdModal = document.getElementById('jd-modal');
+    const jdIframe = document.getElementById('jd-iframe');
+    const viewJdButton = document.getElementById('view-jd-button');
+    const viewJdButtonContainer = document.getElementById('view-jd-button-container');
+
+    // Benefits Form
+    const benefitsForm = document.getElementById('benefits-form');
+    const benefitsFormSelect = document.getElementById('benefits-form-select');
+    const benefitsAcknowledgement = document.getElementById('benefits-acknowledgement');
+    const benefitsEnrollmentForm = document.getElementById('benefits-enrollment-form');
+    const benefitsWaiverForm = document.getElementById('benefits-waiver-form');
+    const waiverNameField = document.getElementById('waiver-name-field');
+    const waiverNameInput = document.getElementById('benefits-employee-name');
+
+    // Modals
+    const previewModal = document.getElementById('preview-modal');
+    const closePreviewModalButton = document.getElementById('close-preview-modal');
+    const previewContent = document.getElementById('preview-content');
+    const printPreviewButton = document.getElementById('print-preview-button');
+    const signatureModal = document.getElementById('signature-modal');
+    const signatureCanvas = document.getElementById('signature-canvas');
+    const sigCanvasWrapper = document.getElementById('signature-canvas-wrapper');
+    const sigSaveButton = document.getElementById('sig-save-button');
+    const sigClearButton = document.getElementById('sig-clear-button');
+    const sigCancelButton = document.getElementById('sig-cancel-button');
+
+    // Global Signature State
+    let sigPad = null;
+    let currentSignatureInputId = null;
+    let currentSignaturePreviewId = null;
+    let currentSignatureTrigger = null;
+
+    // --- 3. JOB DATA ---
+    // Instructions: For each job, get the local website path
+    // This is used by the IFRAME on your website
+    const jobs = [
+        { title: "Driver", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "FS - Inventory Associate", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Line Cook", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Dishwasher", docLink: "/jds/JDDishwasher1.9.25FoodServicesNorthHillsHQ.do.html" },
+        { title: "Programs Manager - Learning and Development (Safety Trainer)", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "(Programs Manager) Learning and Development", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Client Services Monitor", docLink: "/jds/GenericFTClientServiceMonitor.docx.html" },
+        { title: "Program Manager II", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Housing Focused Case Manager", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Lead Client Service Monitor", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Executive Assistant to the President", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Intake and Service Specialist", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Floor Associate", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Director of Interim Housing - Greater LA", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Kitchen & Facilities Steward", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Program Coordinator", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Sous Chef", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Prep Cook", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Resident Advocate", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Store Manager", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" },
+        { title: "Maintenance Technician", docLink: "PASTE_GOOGLE_DOC_LINK_HERE" }
+    ];
+
+    // --- 4. CORE FUNCTIONS (View Switching, Confirmation) ---
+
+    function showView(viewId) {
+        console.log("Showing view:", viewId);
+        const targetView = document.getElementById(viewId);
+        if (!targetView) {
+            console.error("View element not found:", viewId);
+            return;
+        }
+        allViews.forEach(view => view.classList.add('hidden'));
+        targetView.classList.remove('hidden');
+        window.scrollTo(0, 0); // Scroll to top
+    }
+
+    function showConfirmation(title, message, isError = false) {
+        document.getElementById('confirmation-title').textContent = title;
+        document.getElementById('confirmation-message').textContent = message;
+        
+        // REVISION: Change icon color for errors
+        const svgIcon = document.querySelector('#confirmation-view svg');
+        if (isError) {
+            svgIcon.classList.remove('text-green-500');
+            svgIcon.classList.add('text-red-500');
+        } else {
+            svgIcon.classList.remove('text-red-500');
+            svgIcon.classList.add('text-green-500');
+        }
+
+        showView('confirmation-view');
+    }
+
+    // --- 5. HELPER FUNCTIONS (Benefits Forms) ---
+
+    function toggleWaiveReason(selectElement, reasonElementId) {
+        const reasonDiv = document.getElementById(reasonElementId);
+        if (!reasonDiv) return;
+        if (selectElement.value === 'Waive Coverage') {
+            reasonDiv.classList.remove('hidden');
+        } else {
+            reasonDiv.classList.add('hidden');
+        }
+    }
+
+    function toggleBenefitSection(selectElement, sectionElementId) {
+        const sectionDiv = document.getElementById(sectionElementId);
+        if (!sectionDiv) return;
+        if (selectElement.value === 'Elect Coverage') {
+            sectionDiv.classList.remove('hidden');
+        } else {
+            sectionDiv.classList.add('hidden');
+        }
+    }
+
+    function toggleWaiveDetails(reason) {
+        const noCoverageWarning = document.getElementById('no-coverage-warning');
+        const otherCoverageDetails = document.getElementById('other-coverage-details');
+        
+        const showWarning = reason === 'No other coverage';
+        if (noCoverageWarning) noCoverageWarning.classList.toggle('hidden', !showWarning);
+        if (otherCoverageDetails) otherCoverageDetails.classList.toggle('hidden', showWarning);
+        
+        if (!reason) {
+            if (noCoverageWarning) noCoverageWarning.classList.add('hidden');
+            if (otherCoverageDetails) otherCoverageDetails.classList.add('hidden');
+        }
+    }
+
+    // --- 6. SIGNATURE MODAL FUNCTIONS ---
+
+    function resizeSignatureCanvas() {
+        if (!sigPad || !signatureModal || signatureModal.classList.contains('hidden')) return;
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        signatureCanvas.width = signatureCanvas.offsetWidth * ratio;
+        signatureCanvas.height = signatureCanvas.offsetHeight * ratio;
+        signatureCanvas.getContext("2d").scale(ratio, ratio);
+        sigPad.clear();
+    }
+
+    function openSignatureModal(event) {
+        currentSignatureTrigger = event.target.closest('button');
+        if (!currentSignatureTrigger) return;
+        currentSignatureInputId = currentSignatureTrigger.dataset.targetInput;
+        currentSignaturePreviewId = currentSignatureTrigger.dataset.targetPreview;
+
+        signatureModal.classList.remove('hidden');
+        if (!sigPad) {
+            sigPad = new SignaturePad(signatureCanvas, {
+                backgroundColor: 'rgb(248, 250, 252)' // Match bg-slate-50
+            });
+        }
+        setTimeout(resizeSignatureCanvas, 100);
+    }
+
+    function closeSignatureModal() {
+        signatureModal.classList.add('hidden');
+        if (sigPad) sigPad.clear();
+        sigCanvasWrapper.classList.remove('sig-error');
+        currentSignatureInputId = null;
+        currentSignaturePreviewId = null;
+        currentSignatureTrigger = null;
+    }
+
+    function saveSignature() {
+        if (!sigPad || sigPad.isEmpty()) {
+            sigCanvasWrapper.classList.add('sig-error');
+            setTimeout(() => sigCanvasWrapper.classList.remove('sig-error'), 500);
+            return;
+        }
+
+        const sigData = sigPad.toDataURL("image/png");
+        
+        if (currentSignatureInputId) {
+            const inputElement = document.getElementById(currentSignatureInputId);
+            if (inputElement) {
+                inputElement.value = sigData;
+            } else {
+                console.error("Signature input element not found:", currentSignatureInputId);
+            }
+        }
+        if (currentSignaturePreviewId) {
+            const previewBox = document.getElementById(currentSignaturePreviewId);
+            if (previewBox) {
+                previewBox.innerHTML = `<img src="${sigData}" alt="Signature" class="h-full w-auto">`;
+            } else {
+                console.error("Signature preview element not found:", currentSignaturePreviewId);
+            }
+        }
+        if (currentSignatureTrigger) {
+            currentSignatureTrigger.textContent = "Change Signature";
+            currentSignatureTrigger.classList.remove('sig-error');
+        }
+        
+        closeSignatureModal();
+    }
+
+    // --- 7. FORM SUBMISSION FUNCTIONS ---
+
+    /**
+     * This function does the actual network request.
+     * It's called by handleFormSubmit.
+     */
+    async function submitData(data, form, submitButton) {
+        data.clientTimestamp = new Date().toISOString();
+        
+        // Log data (with shortened signatures for privacy/readability)
+        const dataForLog = { ...data };
+        if (dataForLog.employeeSignature) dataForLog.employeeSignature = dataForLog.employeeSignature.substring(0, 40) + "...";
+        if (dataForLog.jdEmployeeSignature) dataForLog.jdEmployeeSignature = dataForLog.jdEmployeeSignature.substring(0, 40) + "...";
+        if (dataForLog.benefitsSignature) dataForLog.benefitsSignature = dataForLog.benefitsSignature.substring(0, 40) + "...";
+        if (dataForLog.signInSignature) dataForLog.signInSignature = dataForLog.signInSignature.substring(0, 40) + "...";
+        if (dataForLog.jobDescriptionHTML) dataForLog.jobDescriptionHTML = dataForLog.jobDescriptionHTML.substring(0, 100) + "...";
+        console.log("Data being sent (first 500 chars):", JSON.stringify(dataForLog, null, 2).substring(0, 500));
+
+        try {
+            const response = await fetch(WEB_APP_URL, {
+                method: 'POST',
+                // This is the CORS fix
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8',
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (result.result !== 'success') {
+                // This will show the real error from Google
+                throw new Error(result.message || 'Unknown server error');
+            }
+            
+            console.log("Form submission successful:", result);
+
+            // --- REVISION: Handle Sign-In Success vs. Other Forms ---
+            if (form.id === 'signin-form') {
+                // This is the sign-in form. Show success and show the dashboard.
+                signinLoadingMessage.classList.add('hidden');
+                signinErrorMessage.classList.add('hidden');
+                submitButton.classList.add('hidden'); // Keep button hidden
+                
+                // Show dashboard (the main timeline)
+                showView('dashboard-view');
+                
+                // Set the name on the other forms (pre-fill)
+                const employeeName = data.employeeName || '';
+                if(document.getElementById('notice-employee-name')) {
+                    document.getElementById('notice-employee-name').value = employeeName;
+                }
+                if(document.getElementById('employee-name-signature')) {
+                    document.getElementById('employee-name-signature').value = employeeName;
+                }
+                if(document.getElementById('jd-employee-name')) {
+                    document.getElementById('jd-employee-name').value = employeeName;
+                }
+                if(document.getElementById('ben-first-name')) {
+                    document.getElementById('ben-first-name').value = employeeName.split(' ')[0] || '';
+                }
+                if(document.getElementById('ben-last-name')) {
+                    document.getElementById('ben-last-name').value = employeeName.split(' ').slice(1).join(' ') || '';
+                }
+                if(document.getElementById('wav-first-name')) {
+                    document.getElementById('wav-first-name').value = employeeName.split(' ')[0] || '';
+                }
+                if(document.getElementById('wav-last-name')) {
+                    document.getElementById('wav-last-name').value = employeeName.split(' ').slice(1).join(' ') || '';
+                }
+                if(document.getElementById('benefits-employee-name')) {
+                    document.getElementById('benefits-employee-name').value = employeeName;
+                }
+
+
+            } else {
+                // This is one of the other forms. Reset and show confirmation page.
+                form.reset(); 
+                
+                document.querySelectorAll('.signature-preview-box').forEach(box => {
+                    box.innerHTML = '';
+                });
+                document.querySelectorAll('.signature-trigger-button').forEach(btn => {
+                    btn.textContent = 'Click to Sign';
+                });
+                
+                if(form.id === 'benefits-form') { 
+                    if (benefitsEnrollmentForm) benefitsEnrollmentForm.classList.add('hidden');
+                    if (benefitsWaiverForm) benefitsWaiverForm.classList.add('hidden');
+                    if (benefitsAcknowledgement) benefitsAcknowledgement.classList.add('hidden');
+                    if (waiverNameField) waiverNameField.classList.add('hidden');
+                    if (benefitsFormSelect) benefitsFormSelect.value = ""; 
+                }
+                
+                if(form.id === 'job-description-form') { 
+                    if (acknowledgementSection) acknowledgementSection.classList.add('hidden'); 
+                    if (viewJdButtonContainer) viewJdButtonContainer.classList.add('hidden'); 
+                    if (jobTitleSelect) jobTitleSelect.value = "";
+                }
+
+                // Reset all date fields to today
+                const today = new Date().toISOString().split('T')[0];
+                document.querySelectorAll('input[type="date"]').forEach(el => {
+                    if (el.id !== 'employer-rep-date-display') {
+                        el.value = today;
+                    }
+                });
+                const employerDateDisplay = document.getElementById('employer-rep-date-display');
+                if (employerDateDisplay && !employerDateDisplay.value) {
+                    employerDateDisplay.value = today;
+                }
+                
+                let successTitle = 'Submission Received!';
+                let successMessage = 'Thank you, your form has been submitted.';
+                if(form.id === 'notice-form') { successTitle = 'Notice Submitted!'; successMessage = 'Thank you for completing the Notice to Employee form.';}
+                if(form.id === 'job-description-form') { successTitle = 'Acknowledgement Submitted!'; successMessage = 'Thank you for acknowledging your job description.';}
+                if(form.id === 'benefits-form') { successTitle = 'Benefits Form Submitted!'; successMessage = 'Thank you for submitting your benefits selection.';}
+                
+                showConfirmation(successTitle, successMessage);
+            }
+
+        } catch (error) {
+            console.error("Submission Error:", error);
+            
+            let userMessage = `An error occurred: ${error.message}. Please try again.`;
+            if (error.message.includes("Failed to fetch")) {
+                userMessage = "A network error occurred. Please check your internet connection and try again.";
+            }
+            
+            if (form.id === 'signin-form') {
+                // Show error message on the sign-in page
+                signinLoadingMessage.classList.add('hidden');
+                signinErrorMessage.textContent = userMessage;
+                signinErrorMessage.classList.remove('hidden');
+                submitButton.classList.remove('hidden'); // Show button again
+            } else {
+                // Show error on the confirmation page
+                showConfirmation("Submission Failed", userMessage, true);
+            }
+
+        } finally {
+            // Ensure button is re-enabled if it's not the sign-in form
+            if (submitButton && form.id !== 'signin-form') {
+                submitButton.disabled = false;
+                if (form.id === 'notice-form' || form.id === 'job-description-form' || form.id === 'benefits-form') {
+                    submitButton.textContent = 'Acknowledge and Submit';
+                } else {
+                    submitButton.textContent = 'Submit'; // Fallback
+                }
+            } else if (submitButton && form.id === 'signin-form') {
+                // Re-enable sign-in button only on error (handled in catch)
+                submitButton.disabled = false;
+            } else {
+                console.error("Submit button not found in form (finally block):", form.id);
+            }
+        }
+    }
+
+    /**
+     * This function gathers the form data before sending.
+     * It is the main entry point for ALL form submissions.
+     */
+    async function handleFormSubmit(event) {
+        event.preventDefault(); 
+        const form = event.target;
+        const submitButton = form.querySelector('button[type="submit"]'); 
+
+        if (!submitButton) {
+            console.error("Could not find submit button for form:", form.id);
+            return;
+        }
+
+        console.log("Handling submit for form:", form.id);
+        
+        // --- Disable Button ---
+        submitButton.disabled = true;
+        if(form.id === 'signin-form') {
+            signinLoadingMessage.classList.remove('hidden');
+            signinErrorMessage.classList.add('hidden');
+        } else {
+            submitButton.textContent = 'Submitting...';
+        }
+
+        // --- NEW: Benefits Dropdown Validation ---
+            if (form.id === 'benefits-form') {
+                if (!benefitsFormSelect.value) { // Check if the main dropdown has a value
+                    console.error('Validation Error: Please select "Benefits Enrollment" or "Benefits Waiver" first.');
+                    alert('Please select "Benefits Enrollment" or "Benefits Waiver" from the dropdown before submitting.');
+                    
+                    // Re-enable button
+                    submitButton.disabled = false; 
+                    submitButton.textContent = 'Acknowledge and Submit'; 
+                    
+                    return; // Stop submission
+                }
+            }
+
+        // --- Signature Validation ---
+        let sigInputId;
+        if (form.id === 'signin-form') sigInputId = 'signin-signature'; // REVISION: Added sign-in form
+        else if (form.id === 'notice-form') sigInputId = 'employee-signature';
+        else if (form.id === 'job-description-form') sigInputId = 'jd-employee-signature';
+        else if (form.id === 'benefits-form') sigInputId = 'benefits-signature';
+
+        if (sigInputId) {
+            const sigInput = document.getElementById(sigInputId);
+            if (!sigInput || !sigInput.value) { 
+                console.error('Validation Error: Signature is missing.');
+                
+                const triggerButton = form.querySelector(`button[data-target-input="${sigInputId}"]`); 
+                if (triggerButton) {
+                    triggerButton.classList.add('sig-error'); // Use class for error
+                    setTimeout(() => { 
+                        triggerButton.classList.remove('sig-error'); 
+                    }, 2500); 
+                } else {
+                    console.warn("Could not find signature trigger button for:", sigInputId);
+                }
+                
+                // Re-enable button and show error
+                submitButton.disabled = false; 
+                if(form.id === 'signin-form') {
+                    signinLoadingMessage.classList.add('hidden');
+                    signinErrorMessage.textContent = 'Please provide your signature to continue.';
+                    signinErrorMessage.classList.remove('hidden');
+                } else {
+                    submitButton.textContent = 'Acknowledge and Submit';
+                    alert('Please provide your signature to continue.');
+                }
+                
+                return; // Stop submission
+            }
+        }
+        
+        // --- Web App URL Check ---
+        if (!WEB_APP_URL || WEB_APP_URL.includes('PASTE_YOUR_NEW_DEPLOYMENT_URL_HERE') || WEB_APP_URL.length < 50) {
+            console.error("WEB_APP_URL is not configured correctly:", WEB_APP_URL);
+            const errorMsg = 'The application is not configured correctly. Please contact support. (Error: Invalid WEB_APP_URL)';
+            submitButton.disabled = false;
+            
+            if(form.id === 'signin-form') {
+                signinLoadingMessage.classList.add('hidden');
+                signinErrorMessage.textContent = errorMsg;
+                signinErrorMessage.classList.remove('hidden');
+            } else {
+                submitButton.textContent = 'Acknowledge and Submit';
+                alert(errorMsg);
+            }
+            return;
+        }
+
+        // --- Data Gathering ---
+        let data = {}; 
+
+        try { 
+            if (form.id === 'benefits-form') {
+                // --- Custom logic for Benefits form ---
+                const selection = benefitsFormSelect.value;
+                
+                data = {
+                    formType: 'benefitsForm',
+                    formTypeSelection: selection,
+                    benefitsDate: document.getElementById('benefits-date')?.value || 'N/A', 
+                    benefitsSignature: document.getElementById('benefits-signature')?.value || 'N/A'
+                };
+
+                let formToProcess = null;
+                if (selection === 'Benefits Enrollment') {
+                    formToProcess = benefitsEnrollmentForm;
+                    data['employeeFirstName'] = formToProcess?.querySelector('#ben-first-name')?.value || 'N/A';
+                    data['employeeLastName'] = formToProcess?.querySelector('#ben-last-name')?.value || 'N/A';
+                } else if (selection === 'Benefits Waiver') {
+                    formToProcess = benefitsWaiverForm;
+                    data['employeeName'] = waiverNameInput?.value || 'N/A'; 
+                    data['employeeFirstName'] = formToProcess?.querySelector('#wav-first-name')?.value || 'N/A';
+                    data['employeeLastName'] = formToProcess?.querySelector('#wav-last-name')?.value || 'N/A';
+                }
+
+                if (formToProcess) {
+                    formToProcess.querySelectorAll('[name]').forEach(input => {
+                        if (!data.hasOwnProperty(input.name)) { 
+                            if (input.type === 'radio') {
+                                if (input.checked) data[input.name] = input.value || 'N/A';
+                            } else if (input.type === 'checkbox') {
+                                data[input.name] = input.checked ? (input.value || 'Checked') : 'Unchecked';
+                            } else {
+                                data[input.name] = input.value || 'N/A';
+                            }
+                        }
+                    });
+                } else {
+                    throw new Error("Could not find the specific benefits form to process.");
+                }
+                
+                console.log("Processing benefits data:", Object.keys(data).length + " fields found.");
+
+            } else {
+                // --- Standard logic for Sign-In, Notice, and JD forms ---
+                const formData = new FormData(form);
+                data = Object.fromEntries(formData.entries()); 
+                
+                // Manually add formType
+                if (form.id === 'signin-form') data.formType = 'signIn'; // REVISION: Added sibgnIn
+                else if (form.id === 'notice-form') data.formType = 'noticeToEmployee';
+                else if (form.id === 'job-description-form') data.formType = 'jobDescription';
+                
+                console.log("Processing standard form data:", Object.keys(data).length + " fields found.");
+            }
+            
+            // --- "Invisible Grab" for Job Description ---
+            if (form.id === 'job-description-form') {
+                try {
+                    const jdHTMLContent = jdIframe.contentDocument.body.innerHTML;
+                    data.jobDescriptionHTML = jdHTMLContent;
+                    console.log("Appended jobDescriptionHTML to formData.");
+                } catch (err) {
+                    console.error("Could not get iframe HTML content:", err);
+                    data.jobDescriptionHTML = 'Error: Could not retrieve JD content.';
+                }
+            }
+
+            // --- Final Data Validation ---
+            if (!data.formType) {
+                throw new Error("Form type could not be determined before submission.");
+            }
+
+            // --- Call Submit Function ---
+            await submitData(data, form, submitButton); // Pass data, form, button
+
+        } catch (gatheringError) {
+            console.error("Error gathering form data:", gatheringError);
+            submitButton.disabled = false;
+            
+            if(form.id === 'signin-form') {
+                signinLoadingMessage.classList.add('hidden');
+                signinErrorMessage.textContent = `An error occurred: ${gatheringError.message}`;
+                signinErrorMessage.classList.remove('hidden');
+            } else {
+                submitButton.textContent = 'Acknowledge and Submit';
+                alert(`An error occurred while preparing your data: ${gatheringError.message}. Please try again.`);
+            }
+        }
+    }
+
+    // --- 8. DOMCONTENTLOADED (Event Listeners) ---
+
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log("DOM fully loaded and parsed.");
+
+        // --- Populate Job Titles ---
+        try {
+            if (!jobTitleSelect) {
+                console.warn("Job title select element not found.");
+            } else {
+                jobs.sort((a, b) => a.title.localeCompare(b.title)).forEach(job => {
+                    const option = document.createElement('option');
+                    option.value = job.title;
+                    option.textContent = job.title;
+                    jobTitleSelect.appendChild(option);
+                });
+                console.log("Job titles populated.");
+            }
+        } catch (e) {
+            console.error("Error populating job titles:", e);
+        }
+
+        // --- Set Default Dates ---
+        try {
+            const today = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('input[type="date"]').forEach(el => {
+                if(el.id !== 'employer-rep-date-display') { 
+                    el.value = today;
+                }
+            });
+            const employerDateDisplay = document.getElementById('employer-rep-date-display');
+            if (employerDateDisplay) {
+                employerDateDisplay.value = today;
+            }
+            console.log("Default dates set.");
+        } catch (e) {
+            console.error("Error setting default dates:", e);
+        }
+        
+        // --- Attach Form Submit Listeners ---
+        // REVISION: Added listener for the new signin-form
+        if(signinForm) {
+            signinForm.addEventListener('submit', handleFormSubmit);
+            console.log("Submit listener attached to signin-form.");
+        } else { console.warn("Sign-in form not found."); }
+
+        if(noticeForm) {
+            noticeForm.addEventListener('submit', handleFormSubmit);
+            console.log("Submit listener attached to notice-form.");
+        } else { console.warn("Notice form not found."); }
+
+        if(jobDescriptionForm) {
+            jobDescriptionForm.addEventListener('submit', handleFormSubmit);
+            console.log("Submit listener attached to job-description-form.");
+        } else { console.warn("Job description form not found."); }
+
+        if(benefitsForm) {
+            benefitsForm.addEventListener('submit', handleFormSubmit);
+            console.log("Submit listener attached to benefits-form.");
+        } else { console.warn("Benefits form not found."); }
+// ==================================
+    // == START: New Bypass Button Logic
+    // ==================================
+    const bypassButton = document.getElementById('admin-bypass-button');
+    if (bypassButton) {
+        bypassButton.addEventListener('click', () => {
+            console.log("Admin Bypass clicked. Skipping to dashboard.");
+            
+            // This just finds the 'showView' function (which is already in your code)
+            // and tells it to show the dashboard.
+            showView('dashboard-view'); 
+        });
+        console.log("Click listener attached to admin-bypass-button.");
+    } else {
+        console.warn("Admin bypass button not found.");
+    }
+    // ==================================
+    // == END: New Bypass Button Logic
+    // ==================================
+        // --- Job Title Change Logic ---
+        if(jobTitleSelect) {
+            jobTitleSelect.addEventListener('change', () => {
+                const hasValue = !!jobTitleSelect.value;
+                if(viewJdButtonContainer) viewJdButtonContainer.classList.toggle('hidden', !hasValue);
+                if(acknowledgementSection) acknowledgementSection.classList.toggle('hidden', !hasValue);
+                // (Paste-box logic is correctly removed)
+            });
+            console.log("Change listener attached to job title select.");
+        } else { console.warn("Job title select not found for change listener."); }
+
+    
+        // --- View JD Button Logic ---
+        if(viewJdButton) {
+            viewJdButton.addEventListener('click', () => {
+                const selectedJobTitle = jobTitleSelect.value;
+                const selectedJob = jobs.find(j => j.title === selectedJobTitle);
+                if (selectedJob && selectedJob.docLink && !selectedJob.docLink.includes('PASTE_')) {
+                    if(jdIframe) jdIframe.src = selectedJob.docLink;
+                    if(jdModal) jdModal.classList.remove('hidden');
+                    console.log("Showing JD modal for:", selectedJobTitle);
+                } else if (selectedJob) {
+                    console.warn("Job description link missing or placeholder for:", selectedJobTitle);
+                    alert('The job description link for this role has not been set up yet.');
+                } else {
+                    console.warn("Selected job title not found in jobs array:", selectedJobTitle);
+                }
+            });
+            console.log("Click listener attached to view JD button.");
+        } else { console.warn("View JD button not found."); }
+        
+        
+        // --- Close JD Modal Logic ---
+        const closeModalButton = document.getElementById('close-jd-modal');
+        if(closeModalButton) {
+            closeModalButton.addEventListener('click', () => {
+                if(jdModal) jdModal.classList.add('hidden');
+                // (We correctly keep the iframe src loaded)
+                console.log("JD modal closed.");
+            });
+            console.log("Click listener attached to close JD modal button.");
+        } else { console.warn("Close JD modal button not found."); }
+
+
+        // --- Benefits Form Selection Logic ---
+        if(benefitsFormSelect) {
+            benefitsFormSelect.addEventListener('change', () => {
+                const selection = benefitsFormSelect.value;
+                console.log("Benefits form selection changed:", selection);
+                
+                const showAck = selection === 'Benefits Enrollment' || selection === 'Benefits Waiver';
+                if (benefitsEnrollmentForm) benefitsEnrollmentForm.classList.toggle('hidden', selection !== 'Benefits Enrollment');
+                if (benefitsWaiverForm) benefitsWaiverForm.classList.toggle('hidden', selection !== 'Benefits Waiver');
+                if (benefitsAcknowledgement) benefitsAcknowledgement.classList.toggle('hidden', !showAck);
+
+                const isWaiver = selection === 'Benefits Waiver';
+                if (waiverNameField) waiverNameField.classList.toggle('hidden', !isWaiver);
+                if (waiverNameInput) {
+                    waiverNameInput.required = isWaiver;
+                    if (!isWaiver) waiverNameInput.value = '';
+                }
+
+                // Dynamically set required attributes
+                document.querySelectorAll('#benefits-enrollment-form [name]').forEach(el => {
+                    const isKnownRequired = ['employeeFirstName', 'employeeLastName'].includes(el.name); 
+                    if (isKnownRequired) {
+                        el.required = (selection === 'Benefits Enrollment');
+                    }
+                });
+                
+                document.querySelectorAll('#benefits-waiver-form [name]').forEach(el => {
+                    const isKnownRequired = ['employeeFirstName', 'employeeLastName', 'employeeSSN', 'employeeBirthDate', 'employeeHireDate', 'declineReason', 'declineForWhom'].includes(el.name);
+                    if (isKnownRequired) {
+                        el.required = isWaiver;
+                    }
+                });
+                
+                const benefitsDateField = document.getElementById('benefits-date');
+                if(benefitsDateField) benefitsDateField.required = showAck;
+                
+                const benefitsSigField = document.getElementById('benefits-signature');
+                if(benefitsSigField) benefitsSigField.required = showAck;
+            });
+            console.log("Change listener attached to benefits form select.");
+        } else { console.warn("Benefits form select element not found."); }
+        
+        // --- Signature Modal Event Listeners ---
+        try {
+            window.addEventListener("resize", resizeSignatureCanvas);
+            if (sigSaveButton) sigSaveButton.addEventListener('click', saveSignature);
+            if (sigClearButton) sigClearButton.addEventListener('click', () => { if (sigPad) sigPad.clear(); });
+            if (sigCancelButton) sigCancelButton.addEventListener('click', closeSignatureModal);
+
+            // Event delegation for all signature trigger buttons
+            document.body.addEventListener('click', function(event) {
+                const triggerButton = event.target.closest('.signature-trigger-button'); 
+                if (triggerButton) {
+                    openSignatureModal(event);
+                }
+            });
+            console.log("Signature modal listeners attached.");
+        } catch (e) {
+            console.error("Error attaching signature modal listeners:", e);
+        }
+
+        // --- Preview Modal Logic ---
+        if (previewNoticeButton) {
+            previewNoticeButton.addEventListener('click', () => {
+                console.log("Preview Notice button clicked.");
+                try {
+                    const formData = new FormData(noticeForm);
+                    
+                    const createPreviewLine = (label, value) => `<div><strong>${label}:</strong> <span>${value || 'N/A'}</span></div>`;
+
+                    const sigData = formData.get('employeeSignature');
+                    let sigPreview = '<span style="color:#999;">[Not Signed]</span>';
+                    if (sigData && sigData.startsWith('data:image')) {
+                        sigPreview = `<img src="${sigData}" alt="Signature" style="max-height: 50px; width: auto; border: 1px solid #ccc; background: white; margin-top: 5px;">`;
+                    }
+
+                    let content = `
+                        <div class="preview-section">
+                            <h3>EMPLOYEE</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                ${createPreviewLine("Employee Name", formData.get('employeeName'))}
+                                ${createPreviewLine("Start Date", formData.get('startDate'))}
+                            </div>
+                        </div>
+                        <div class="preview-section">
+                            <h3>EMPLOYER</h3>
+                            <div class="space-y-2">
+                                ${createPreviewLine("Legal Name", "Hope the Mission")}
+                                ${createPreviewLine("Is hiring employer a staffing agency/business (e.g., Temporary Services Agency; Employee Leasing Company; or  Professional Employer Organization [PEO])? ", "No")}
+                                ${createPreviewLine("Other Names Hiring Employer is  doing business as (if applicable):", "HOTV, HOTVRM, HTM")}
+                                ${createPreviewLine("Physical Address", "16641 Roscoe Place, North Hills, CA 91343")}
+                                ${createPreviewLine("Mailing Address", "PO Box 8425, Van Nuys, CA 91409")}
+                                ${createPreviewLine("If the hiring employer is a staffing agency/business, the following is the other entity for whom this  employee will perform work", "N/A")}
+                                ${createPreviewLine("Telephone Number", "(818)467-3160")}
+                            </div>
+                        </div>
+                        <div class="preview-section">
+                            <h3>WAGE INFORMATION</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                ${createPreviewLine("Rate(s) of Pay", formData.get('payRate'))}
+                                ${createPreviewLine("Overtime Rate(s)", formData.get('overtimeRate'))}
+                                ${createPreviewLine("Rate by", formData.get('payBasis'))}
+                                ${createPreviewLine("Does a written agreement exist providing the rate(s) of pay?", formData.get('writtenAgreement'))}
+                                ${createPreviewLine("If yes, are all rate(s) of pay and bases thereof contained in that written agreement?", "Yes")}
+                                ${createPreviewLine("Allowances, if any, claimed as part of minimum wage (including meal or lodging allowances", formData.get('allowances'))}
+                                ${createPreviewLine("Regular Payday", formData.get('payday'))}
+                                ${createPreviewLine("If the employee has signed the acknowledgment of receipt below, it does not constitute a “voluntary written agreement” as required under the law between the employer and employee in order to credit any meals or lodging against the minimum wage. Any  such voluntary written agreement must be evidenced by a separate document.)",".")}
+                            </div>
+                        </div>
+                        <div class="preview-section">
+                            <h3>WORKERS’ COMPENSATION</h3>
+                            <div class="space-y-2">
+                                ${createPreviewLine("Insurance Carrier's Name", "Sentry Insurance")}
+                                ${createPreviewLine("Policy No.", "A0274769")}
+                                ${createPreviewLine("Address", "P.O. Box 8032, Stevens Point, WI 54481")}
+                                ${createPreviewLine("Telephone", "1 (800) 473-6879")}
+                            </div>
+                        </div>
+                        <div class="preview-section">
+                            <h3>PAID SICK LEAVE</h3>
+                            <p class."text-xs">Unless exempt, the employee identified on this notice is entitled to minimum requirements for paid sick leave under state law which provides that an employee: a. May accrue paid sick leave and may request and use up to 3 days or 24 hours of accrued paid sick leave per year; b. May not be terminated or retaliated against for using or requesting the use of accrued paid sick leave; and c. Has the right to file a complaint against an employer who retaliates or discriminates against an employee for 1. requesting or using accrued sick days; 2. attempting to exercise the right to use accrued paid sick days; 3. filing a complaint or alleging a violation of Article 1.5 section 245 et seq. of the California Labor Code; 4. cooperating in an investigation or prosecution of an alleged violation of this Article or opposing any policy or practice or act that is prohibited by Article 1.5 section 245 et seq. of the California Labor Code</p>
+                        </div>
+                        <div class="preview-section">
+                            <p class="text-xs">The following applies to the employee identified on this notice: Accrues paid sick leave pursuant to the employer’s policy which satisfies or exceeds the accrual, carryover, and use requirements of Labor Code §246. </p>
+                        </div>
+                        <div class="preview-section">
+                            <h3>EMERGENCY OR DISASTER DISCLOSURE</h3>
+                            <p class="text-xs">There is no state or federal emergency or disaster declaration applicable to the county or counties where the employee will work issued within 30 days before the employee’s first day of employment that may affect their health and safety during employment.</p>
+                        </div>
+                        <div class="preview-section">
+                            <h3>ACKNOWLEDGEMENT OF RECEIPT</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                ${createPreviewLine("Employer Rep Name", "Cristian Gomez - HR Specialist")}
+                                ${createPreviewLine("Employer Rep Signature", "[Electronically Signed - Cristian Gomez]")} 
+                                <!-- Employee Signature comes next -->
+                                ${createPreviewLine("Employer Rep Date", document.getElementById('employer-rep-date-display')?.value || 'N/A')}
+                                ${createPreviewLine("Employee Printed Name", formData.get('employeeNameSignature'))}
+                                ${createPreviewLine("Employee Signature Date", formData.get('employeeSignatureDate'))}
+                                <div class="md:col-span-2 mt-2"><strong>Employee Signature:</strong> ${sigPreview}</div> 
+                            </div>
+                        </div>
+                    `;
+                    
+                    if (previewContent) previewContent.innerHTML = content;
+                    if (previewModal) previewModal.classList.remove('hidden');
+                    console.log("Notice preview generated and shown.");
+                } catch (e) {
+                    console.error("Error generating notice preview:", e);
+                    alert("Could not generate preview. Please check console for errors.");
+                }
+            });
+            console.log("Click listener attached to preview notice button.");
+        } else { console.warn("Preview notice button not found."); }
+
+        if (closePreviewModalButton) {
+            closePreviewModalButton.addEventListener('click', () => {
+                if (previewModal) previewModal.classList.add('hidden');
+                console.log("Preview modal closed.");
+            });
+            console.log("Click listener attached to close preview modal button.");
+        } else { console.warn("Close preview modal button not found."); }
+
+        if (printPreviewButton) {
+            printPreviewButton.addEventListener('click', () => {
+                console.log("Print preview button clicked.");
+                try {
+                    window.print();
+                } catch (e) {
+                    console.error("Error triggering print:", e);
+                    alert("Could not open print dialog. Please try manually printing (Ctrl+P/Cmd+P).");
+                }
+            });
+            console.log("Click listener attached to print preview button.");
+        } else { console.warn("Print preview button not found."); }
+
+        // --- Initialize Waiver Details Visibility (based on default select value) ---
+        try {
+            const initialDeclineReason = document.getElementById('declineReason')?.value;
+            if (initialDeclineReason) {
+                toggleWaiveDetails(initialDeclineReason);
+                console.log("Initial waiver details visibility set.");
+            }
+        } catch (e) {
+            console.error("Error setting initial waiver details visibility:", e);
+        }
+
+        // --- NEW: Add event listeners for view switching ---
+        try {
+            // Event delegation for timeline items
+            const dashboard = document.getElementById('dashboard-view');
+            if (dashboard) {
+                dashboard.addEventListener('click', (event) => {
+                    const targetDiv = event.target.closest('.timeline-content[data-view-target]');
+                    if (targetDiv) {
+                        const viewId = targetDiv.dataset.viewTarget;
+                        if (viewId) {
+                            showView(viewId);
+                        }
+                    }
+                });
+                console.log("Timeline click listener attached.");
+            } else {
+                console.warn("Dashboard view not found for timeline listener.");
+            }
+
+            // Event delegation for all "Back to Dashboard" buttons
+            document.body.addEventListener('click', (event) => {
+                const backButton = event.target.closest('button.back-button[data-view-target]');
+                if (backButton) {
+                    const viewId = backButton.dataset.viewTarget;
+                    if (viewId === 'dashboard-view') { // Ensure it's the dashboard target
+                        showView(viewId);
+                    }
+                }
+            });
+            console.log("Back button click listener attached.");
+        } catch(e) {
+            console.error("Error attaching view switching listeners:", e);
+        }
+        // --- END NEW ---
+
+    }); // End DOMContentLoaded
+</script>
+<!-- ========================================================= -->
+<!-- == END: NEW INTEGRATED JAVASCRIPT == -->
+<!-- ========================================================= -->
+</body>
+</html>
